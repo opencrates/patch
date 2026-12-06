@@ -2,6 +2,10 @@ mission: 8
 name: Stunts and Ring Clear
 code: Python
 build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+prep:                                 # the grown-up's hands-on time to get this box ready; nobody has timed it yet
+  minutes: 70
+  timed: false                        # true once a family has timed it
+  what: Place 1 order, start the 3D prints (they run on their own), put together 1 homemade part, print and fold the mission book, pack the box.
 page:
   learns: balance on a seesaw and push cans out of a ring.
   build: Swap on the wedge and set up the ramp, seesaw and ring.

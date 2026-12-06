@@ -2,6 +2,10 @@ mission: 5
 name: Turtle Artist
 code: Blocks + Python
 build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+prep:                                 # the grown-up's hands-on time to get this box ready; nobody has timed it yet
+  minutes: 60
+  timed: false                        # true once a family has timed it
+  what: Place 2 orders, start the 3D prints (they run on their own), print and fold the mission book, pack the box.
 page:
   learns: draw with a pen, and launch tricks from a remote with no laptop.
   build: Unclip the claw, drop the pen lifter in between the wheels, and plug in the remote receiver.

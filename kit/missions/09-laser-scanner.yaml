@@ -2,6 +2,10 @@ mission: 9
 name: Laser Scanner
 code: Python
 build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+prep:                                 # the grown-up's hands-on time to get this box ready; nobody has timed it yet
+  minutes: 65
+  timed: false                        # true once a family has timed it
+  what: Place 3 orders, start the 3D prints (they run on their own), print and fold the mission book, pack the box.
 page:
   learns: sweep the room with an eye-safe laser and draw what's around it on a radar-style screen.
   build: Mount the laser sensor on its sweep servo.

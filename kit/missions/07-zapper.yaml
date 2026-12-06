@@ -2,6 +2,10 @@ mission: 7
 name: Zapper
 code: Python
 build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+prep:                                 # the grown-up's hands-on time to get this box ready; nobody has timed it yet
+  minutes: 55
+  timed: false                        # true once a family has timed it
+  what: Place 1 order, put together 1 homemade part, print the cards, print and fold the mission book, pack the box.
 page:
   learns: control the TV and get driven by any old remote.
   build: Add the IR blaster to the back.

@@ -2,6 +2,10 @@ mission: 1
 name: Wake Up, Patch
 code: Blocks
 build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+prep:                                 # the grown-up's hands-on time to get this box ready; nobody has timed it yet
+  minutes: 100
+  timed: false                        # true once a family has timed it
+  what: Place 4 orders, start the 3D prints (they run on their own), put together 1 homemade part, print and fold the mission book, charge the batteries and check the coding site works on your computer, pack the box.
 page:
   learns: drive, blink, beep, and tell you when it's dizzy.
   build: Snap the chassis together, plug in the smart motors, brain and face, and pick its name.
