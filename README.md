@@ -43,7 +43,7 @@ same layout as [Skywave](https://github.com/opencrates/skywave), the first Open 
 | The four ranks and their colors | `kit/ranks.yaml` | kid page, crate guide |
 | Bench tests (none yet) | `bench/` | named by guide steps' `bench:` field |
 
-`tools/check.py` fails if any of these drift apart:
+`tools/check.py` runs the shared Open Crate check; its rules live in the [Open Crate format](https://github.com/opencrates/format) (its SPEC.md), and `kit/crate.yaml` sets this crate's own options. It fails if any of these drift apart:
 
 - a part id is used twice, or doesn't start with its mission number (`m01-`);
 - a part has no price, an unknown `price_status` or `kind`, a store the stores list doesn't have, or a link that

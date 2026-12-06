@@ -136,7 +136,7 @@ def test_stale_quote_is_a_warning():
     ("price_status", "confirmed", "price_status should be ok, test or est"),
     ("kind", "box", "kind should be part, optional or shipping"),
     ("link", "http://example.com/", "link should start with https://"),
-    ("buy_with", 2, "bought with box 2; that has to be an earlier box"),
+    ("buy_with", 2, "bought with mission 2; that has to be an earlier mission"),
     ("store", "corner-shop", "comes from store 'corner-shop'"),
 ])
 def test_part_row_rules(kit, field, value, msg):
@@ -174,7 +174,7 @@ def test_duplicate_feature(kit):
 
 @pytest.mark.parametrize("field,value,msg", [
     ("status", "done", "unknown status done"),
-    ("kind", "app", "kind should be one of"),
+    ("kind", "app", "kind should be firmware, design or lesson"),
 ])
 def test_feature_status_and_kind(kit, field, value, msg):
     edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update({field: value}))
@@ -183,12 +183,12 @@ def test_feature_status_and_kind(kit, field, value, msg):
 
 def test_built_feature_needs_a_path(kit):
     edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update(status="built"))
-    assert_error(kit, "drive is marked built but names no path")
+    assert_error(kit, "drive needs a path, where its file lives")
 
 
 def test_built_feature_path_must_exist(kit):
     edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update(status="built", path="patchos/drive.py"))
-    assert_error(kit, "its path patchos/drive.py doesn't exist")
+    assert_error(kit, "drive is marked built but patchos/drive.py isn't in the repo")
     (kit / "patchos").mkdir()
     (kit / "patchos/drive.py").write_text("")
     assert errors(kit) == []
@@ -228,9 +228,9 @@ def test_mission_number_outside_range(kit):
 
 
 @pytest.mark.parametrize("change,msg", [
-    (lambda d: d["ranks"][1].update(first=5), "cover missions 1 to 12 once each"),
-    (lambda d: d["ranks"][3].update(last=11), "cover missions 1 to 12 once each"),
-    (lambda d: d["ranks"][0].update(last=13), "needs first and last missions"),
+    (lambda d: d["ranks"][1].update(first=5), "no rank holds mission"),
+    (lambda d: d["ranks"][3].update(last=11), "no rank holds mission"),
+    (lambda d: d["ranks"][0].update(last=13), "needs a name and first <= last"),
     (lambda d: d["ranks"][0].update(color='red"><b>'), "color should be a hex color"),
 ])
 def test_rank_rules(kit, change, msg):
@@ -279,7 +279,7 @@ def test_step_missing_field(guided, field):
 
 def test_step_who_must_be_known(guided):
     edit_yaml(m01(guided), lambda d: step(d).update(who="robot"))
-    assert_error(guided, "who should be one of")
+    assert_error(guided, "who should be kid, grown-up, grown-up helps or together")
 
 
 def test_step_uses_unknown_part(guided):

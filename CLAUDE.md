@@ -1,6 +1,6 @@
 # Patch
 
-Read README.md first: it explains the single-source layout and what `tools/check.py` enforces. The layout and tools
+Read README.md first: it explains the single-source layout and what `tools/check.py` enforces (the rules live in the Open Crate format, SPEC.md: https://github.com/opencrates/format). The layout and tools
 mirror Skywave's (https://github.com/opencrates/skywave); keep their names in step so the Open Crate format can be
 shared later.
 

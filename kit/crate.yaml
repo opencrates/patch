@@ -1,0 +1,20 @@
+spec: 1
+name: Patch
+slug: patch
+repo: opencrates/patch
+category: Robots
+pitch: >-
+  One robot that gets a new part and a new skill every month: a claw, a voice, a camera, a laser scanner, and a
+  way home.
+ages: 10+
+status: idea
+maintainer: brookr
+accent: '#1F6F8B'
+facts: [built on SparkFun's XRP]
+data: Nothing leaves the home.
+unit: {name: Mission}
+licenses: {code: MIT, content: CC-BY-SA-4.0}
+rules:
+  feature_kinds: [firmware, design, lesson]
+  feature_paths: built
+  quoted_for: [ok, test]
