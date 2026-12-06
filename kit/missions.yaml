@@ -129,7 +129,7 @@ missions:
   in_the_box:
   - Temperature sensor
   - Light sensor
-  weekly_challenges: Make Patch show an umbrella face before school.
+  weekly_challenges: Get Patch to show an umbrella face before school.
   code: Python
 - mission: 11
   name: Navigator

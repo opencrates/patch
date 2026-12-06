@@ -1,5 +1,5 @@
 # Every part for Patch's 12 missions, US retail at quantity 1, checked 2026-11-24.
-# status: confirmed (maker docs say it fits), bench-test (should work, nobody documents this combo),
+# status: confirmed (manufacturer docs say it fits), bench-test (should work, nobody documents this combo),
 # estimate (generic or printed part, price not pinned down). Prices move: check before you order.
 checked: '2026-11-24'
 missions:
@@ -153,7 +153,7 @@ missions:
     store: generic
 - mission: 5
   name: Turtle Artist
-  note: The encoders and gyro make exact moves; the IR remote launches skills with no laptop.
+  note: The encoders and gyro allow exact moves; the IR remote launches skills with no laptop.
   rows:
   - name: Pen lifter
     model: Printed, mounts at the axle center

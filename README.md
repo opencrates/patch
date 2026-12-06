@@ -6,7 +6,7 @@ a new power every month, so it stays on the desk instead of ending up in a baske
 
 > **Status: early idea. You can't run this crate today.** Its parts were researched on 2026-11-24
 > (`kit/parts.yaml`), but nobody has built Patch yet, and its software, printed parts and mission books don't exist.
-> If you want to help make it real, see "What's not done" and open an issue.
+> If you want to help design it, see "What's not done" and open an issue.
 
 Patch is part of [Open Crates](https://opencrates.org/): open-source build crates for kids. Nothing is sold here.
 A grown-up makes the crate, buying each mission's parts from the list. The kid builds what's in it.

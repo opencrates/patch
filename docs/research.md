@@ -1,6 +1,6 @@
 # Patch research notes (2026-11-24)
 
-These notes come from the parts research for Patch, checked against makers' docs. Prices are US retail at
+These notes come from the parts research for Patch, checked against manufacturers' docs. Prices are US retail at
 quantity 1, from SparkFun, Adafruit, DFRobot, Seeed and RobotShop. Parts are in `kit/parts.yaml`.
 
 ## Why XRP
