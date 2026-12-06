@@ -1,0 +1,21 @@
+mission: 6
+name: Patch Sees
+code: Blocks + Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: recognize faces, follow a ball and read tag cards.
+  build: Mount the AI camera on top of the face. Patch looks around the moment it's plugged in.
+  box_items:
+  - AI camera
+  - Camera mount
+  - Tag cards and ball
+  challenges: Play fetch with the claw.
+features:
+- faces
+- follow-ball
+- tag-cards
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

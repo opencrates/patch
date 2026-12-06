@@ -1,0 +1,173 @@
+# Everything the kit promises a kid or parent Patch can do.
+# status: planned -> built (code exists) -> bench-tested (proven on a real robot) -> family-tested.
+# kind: firmware = PatchOS, the MicroPython that runs on the robot (none of it is written yet).
+# path: where the code lives. tools/check.py requires one, and requires it to exist, once a feature is marked built.
+# Every feature is planned: nobody has built Patch yet.
+features:
+# Mission 1 · PatchOS, the base every later skill runs on
+- id: brain-file
+  mission: 1
+  kind: firmware
+  title: A brain file on the robot that keeps its name, birthday, experience points, records and skills all year
+  status: planned
+- id: part-detector
+  mission: 1
+  kind: firmware
+  title: Part detector that scans both Qwiic buses at start-up and reacts when a new module is plugged in
+  status: planned
+- id: patch-library
+  mission: 1
+  kind: firmware
+  title: A patch Python library on top of XRPCode, so kids go from blocks to real Python
+  status: planned
+- id: ranks
+  mission: 1
+  kind: firmware
+  title: 'Ranks every three missions: Rookie, Builder, Pilot, Legend'
+  status: planned
+- id: drive
+  mission: 1
+  kind: firmware
+  title: Drive and turn by exact amounts, using the motors' encoders and the gyro
+  status: planned
+- id: moods
+  mission: 1
+  kind: firmware
+  title: Animated eyes and moods on the OLED
+  status: planned
+- id: sounds
+  mission: 1
+  kind: firmware
+  title: Beeps, songs and sound effects
+  status: planned
+- id: dizzy
+  mission: 1
+  kind: firmware
+  title: Tells you when it's dizzy, from the gyro
+  status: planned
+- id: table-edge-stop
+  mission: 1
+  kind: firmware
+  title: Stops at a table edge, using the line sensor
+  status: planned
+- id: desk-pet-mode
+  mission: 1
+  kind: firmware
+  title: Desk Pet Mode on the USB nest, with the motors off
+  status: planned
+# Mission 2
+- id: claw
+  mission: 2
+  kind: firmware
+  title: Pick things up with the claw and deliver them
+  status: planned
+# Mission 3
+- id: wake-word
+  mission: 3
+  kind: firmware
+  title: Answers to its own name
+  status: planned
+- id: voice-commands
+  mission: 3
+  kind: firmware
+  title: Follows trained voice commands (stops, then listens)
+  status: planned
+# Mission 4
+- id: line-race
+  mission: 4
+  kind: firmware
+  title: Races a line track
+  status: planned
+- id: power-ups
+  mission: 4
+  kind: firmware
+  title: 'Power-up tiles: green for turbo, red for a spin-out, with race lights'
+  status: planned
+- id: ghost-races
+  mission: 4
+  kind: firmware
+  title: Ghost races against a friend's saved lap time, shared by race code, with no accounts
+  status: planned
+# Mission 5
+- id: turtle-drawing
+  mission: 5
+  kind: firmware
+  title: Draws with a pen between the wheels
+  status: planned
+- id: remote-launcher
+  mission: 5
+  kind: firmware
+  title: Launch skills and drive from the IR remote, with no laptop
+  status: planned
+# Mission 6
+- id: faces
+  mission: 6
+  kind: firmware
+  title: Recognizes faces
+  status: planned
+- id: follow-ball
+  mission: 6
+  kind: firmware
+  title: Follows a ball
+  status: planned
+- id: tag-cards
+  mission: 6
+  kind: firmware
+  title: Reads tag cards
+  status: planned
+# Mission 7
+- id: tv-remote
+  mission: 7
+  kind: firmware
+  title: Controls the TV ("Hey Patch, TV off")
+  status: planned
+- id: any-remote
+  mission: 7
+  kind: firmware
+  title: Gets driven by any old remote
+  status: planned
+# Mission 8
+- id: seesaw
+  mission: 8
+  kind: firmware
+  title: Balances on a seesaw, using the gyro
+  status: planned
+- id: ring-clear
+  mission: 8
+  kind: firmware
+  title: Pushes cans out of a ring against the clock
+  status: planned
+# Mission 9
+- id: laser-radar
+  mission: 9
+  kind: firmware
+  title: Sweeps the room with the laser sensor and draws what's around it on a radar-style screen
+  status: planned
+# Mission 10
+- id: room-weather
+  mission: 10
+  kind: firmware
+  title: Reads the room's temperature, humidity and light
+  status: planned
+- id: phone-dashboard
+  mission: 10
+  kind: firmware
+  title: Shows a dashboard on your phone over Wi-Fi, recording and uploading nothing
+  status: planned
+# Mission 11
+- id: go-home
+  mission: 11
+  kind: firmware
+  title: Finds its way back to its garage from anywhere in the room
+  status: planned
+# Mission 12
+- id: olympics
+  mission: 12
+  kind: firmware
+  title: Runs the Patch Olympics
+  status: planned
+- id: inventor
+  mission: 12
+  kind: firmware
+  title: Uses a skill the kid designs for the mystery sensor
+  status: planned

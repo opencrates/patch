@@ -1,0 +1,23 @@
+# Every three missions the kid ranks up. Each mission's rank comes from this file, so it lives in one place.
+# color: the rank's badge color on the pages (white text sits on it).
+ranks:
+- name: Rookie
+  first: 1
+  last: 3
+  about: move, grab and listen
+  color: '#1F6F8B'
+- name: Builder
+  first: 4
+  last: 6
+  about: race, draw and see
+  color: '#2F7D4A'
+- name: Pilot
+  first: 7
+  last: 9
+  about: zap, stunt and scan
+  color: '#B4531A'
+- name: Legend
+  first: 10
+  last: 12
+  about: connect, navigate and invent
+  color: '#8A3B5C'

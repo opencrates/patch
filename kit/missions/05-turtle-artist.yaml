@@ -1,0 +1,21 @@
+mission: 5
+name: Turtle Artist
+code: Blocks + Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: draw with a pen, and launch tricks from a remote with no laptop.
+  build: Unclip the claw, drop the pen lifter in between the wheels, and plug in the remote receiver.
+  box_items:
+  - Pen lifter
+  - Markers
+  - Paper roll
+  - IR remote
+  challenges: Draw a birthday card with a name on it.
+features:
+- turtle-drawing
+- remote-launcher
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

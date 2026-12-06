@@ -1,0 +1,18 @@
+mission: 3
+name: Hey Patch
+code: Blocks
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: answer to its own name and follow voice commands.
+  build: Plug in the voice module and teach it its name by saying it.
+  box_items:
+  - Voice module
+  challenges: Teach Patch 5 tricks by voice.
+features:
+- wake-word
+- voice-commands
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

@@ -1,0 +1,19 @@
+mission: 7
+name: Zapper
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: control the TV and get driven by any old remote.
+  build: Add the IR blaster to the back.
+  box_items:
+  - IR blaster
+  - TV code card
+  challenges: '"Hey Patch, TV off."'
+features:
+- tv-remote
+- any-remote
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

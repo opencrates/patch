@@ -1,0 +1,22 @@
+mission: 4
+name: Line Racer
+code: Blocks + Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: 'race a track and grab power-ups: green for turbo, red for a spin-out.'
+  build: Add the color sensor underneath and the race lights on top.
+  box_items:
+  - Color sensor
+  - Race lights
+  - Track mat
+  - Power-up tiles
+  challenges: Beat the family lap record.
+features:
+- line-race
+- power-ups
+- ghost-races
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

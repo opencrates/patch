@@ -1,0 +1,19 @@
+mission: 11
+name: Navigator
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: find its way home from anywhere in the room.
+  build: Build the garage and stick landmark tags around the room.
+  box_items:
+  - Home garage
+  - Room tags
+  - Floor markers
+  challenges: '"Go home" from across the room.'
+features:
+- go-home
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

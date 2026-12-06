@@ -1,0 +1,19 @@
+mission: 9
+name: Laser Scanner
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: sweep the room with an eye-safe laser and draw what's around it on a radar-style screen.
+  build: Mount the laser sensor on its sweep servo.
+  box_items:
+  - Laser sensor
+  - Sweep servo
+  - Scanner mount
+  challenges: Spot the intruder blip.
+features:
+- laser-radar
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

@@ -1,0 +1,20 @@
+mission: 12
+name: Olympics and Inventor
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: run the Patch Olympics, and use a skill you design yourself.
+  build: Pick one of three mystery sensors and invent its skill.
+  box_items:
+  - Mystery sensor
+  - Olympics deck
+  - Medal
+  challenges: Win the Patch Olympics.
+features:
+- olympics
+- inventor
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

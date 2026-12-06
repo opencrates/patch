@@ -1,6 +1,7 @@
 Patch kit content license
 
-The kit content (everything under kit/ and docs/, and README.md) is licensed under the
+The kit content (everything under kit/, docs/ and site/templates/, the site built from them, and README.md) is
+licensed under the
 Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/legalcode
 

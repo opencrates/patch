@@ -1,0 +1,19 @@
+mission: 10
+name: Mission Control
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: read the room's weather and show a dashboard on your phone.
+  build: Plug in the weather sensors and connect Patch to Wi-Fi.
+  box_items:
+  - Temperature sensor
+  - Light sensor
+  challenges: Get Patch to show an umbrella face before school.
+features:
+- room-weather
+- phone-dashboard
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

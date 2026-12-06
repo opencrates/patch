@@ -1,0 +1,32 @@
+mission: 1
+name: Wake Up, Patch
+code: Blocks
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: drive, blink, beep, and tell you when it's dizzy.
+  build: Snap the chassis together, plug in the smart motors, brain and face, and pick its name.
+  box_items:
+  - Robot brain
+  - Chassis and wheels
+  - 2 smart motors
+  - Animated face
+  - Buzzer
+  - Rechargeable AAs
+  - USB nest
+  challenges: 'Four weekly mini-missions: drive, moods, don''t bump, follow my hand.'
+features:
+- brain-file
+- part-detector
+- patch-library
+- ranks
+- drive
+- moods
+- sounds
+- dizzy
+- table-edge-stop
+- desk-pet-mode
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

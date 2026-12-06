@@ -1,0 +1,19 @@
+mission: 2
+name: Grabber
+code: Blocks
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: pick things up and deliver them.
+  build: Clip the quick-swap tool mount on the front and snap the claw into it.
+  box_items:
+  - Robot claw
+  - Tool mount
+  - Delivery cubes
+  challenges: Deliver a snack across the table.
+features:
+- claw
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

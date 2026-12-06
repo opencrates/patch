@@ -1,0 +1,21 @@
+mission: 8
+name: Stunts and Ring Clear
+code: Python
+build_minutes: 60                     # the design target for every box; nobody has timed a build yet
+page:
+  learns: balance on a seesaw and push cans out of a ring.
+  build: Swap on the wedge and set up the ramp, seesaw and ring.
+  box_items:
+  - Sumo wedge
+  - Ramp and seesaw
+  - Ring mat
+  - Bump switches
+  challenges: Clear six cans against the clock.
+features:
+- seesaw
+- ring-clear
+guide:
+  # not-written: nobody has built this box yet. draft: written, not yet built by a test family.
+  # ready: every step verified by at least one family.
+  status: not-written
+  steps: []

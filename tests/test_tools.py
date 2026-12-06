@@ -1,0 +1,633 @@
+"""The sync check and the site builder.
+
+Each sync rule in the README gets a test that breaks a copy of the real kit in exactly that way and checks the
+error is raised. A rule with no test here is a rule that can quietly stop working. Adapted from Skywave's
+tests/test_tools.py (https://github.com/opencrates/skywave).
+
+Patch has no written guide yet, so the guide-step rules run on a copy of the kit given a made-up test guide
+(`TEST_GUIDE` below). It never goes in the real kit: guide steps come from a real build, not from a manual.
+"""
+import importlib.util
+import re
+import shutil
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+# Words that would say where the maintainer's family lives, kept out of the public repo: one per line in the
+# git-ignored .private-words file (empty or missing on CI and in other people's copies).
+PRIVATE_FILE = ROOT / ".private-words"
+PRIVATE = [w.strip() for w in (PRIVATE_FILE.read_text().splitlines() if PRIVATE_FILE.exists() else [])
+           if w.strip() and not w.lstrip().startswith("#")]
+TODAY = date(2026, 12, 6)
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+check = _load("check")
+build_site = _load("build_site")
+
+
+@pytest.fixture
+def kit(tmp_path):
+    """A copy of everything check.py reads, to break on purpose."""
+    shutil.copytree(ROOT / "kit", tmp_path / "kit")
+    (tmp_path / "bench").mkdir()
+    return tmp_path
+
+
+def edit_yaml(path, fn):
+    doc = yaml.safe_load(path.read_text())
+    fn(doc)
+    path.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True))
+
+
+def m01(kit):
+    return kit / "kit/missions/01-wake-up-patch.yaml"
+
+
+def errors(kit):
+    return check.run(kit, today=TODAY)[0]
+
+
+def assert_error(kit, pattern):
+    errs = errors(kit)
+    assert any(re.search(pattern, e) for e in errs), f"expected /{pattern}/ in {errs}"
+
+
+BOX1 = ["m01-xrp", "m01-oled", "m01-qwiic-grove", "m01-qwiic-hub", "m01-buzzer", "m01-battery-holder", "m01-batteries",
+        "m01-nest", "m01-harness", "m01-tools"]
+TEST_GUIDE = {"status": "draft", "steps": [
+    {"id": "m01-s01", "title": "Check the box", "who": "together", "minutes": 5, "parts": BOX1,
+     "text": "A made-up step for the tests.", "check": "Every part is on the table."},
+    {"id": "m01-s02", "title": "Say hello", "who": "kid", "minutes": 5, "features": ["moods"],
+     "text": "Another made-up step.", "check": "The eyes blink.", "verify": "Made up for the tests."},
+]}
+
+
+@pytest.fixture
+def guided(kit):
+    """The kit copy, with a draft guide for Mission 1."""
+    import copy
+    edit_yaml(m01(kit), lambda d: d.update(guide=copy.deepcopy(TEST_GUIDE)))
+    return kit
+
+
+def test_real_kit_passes():
+    errs, warns, counts = check.run(ROOT, today=TODAY)
+    assert errs == [] and warns == []
+    assert counts["parts"] >= 50 and counts["features"] >= 30
+
+
+def test_untouched_copy_passes(kit):
+    assert errors(kit) == []
+
+
+def test_test_guide_passes_with_warnings_only(guided):
+    errs, warns, _ = check.run(guided, today=TODAY)
+    assert errs == []
+    assert any("still to verify" in w for w in warns) and any("relies on moods, which is still planned" in w for w in warns)
+
+
+# ---------- parts ----------
+
+def rows(d, n=1):
+    return next(m for m in d["missions"] if m["mission"] == n)["rows"]
+
+
+def test_duplicate_part_id(kit):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d).append(dict(rows(d)[0])))
+    assert_error(kit, "part id m01-xrp is used twice")
+
+
+def test_part_id_under_wrong_mission(kit):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d)[0].update(id="m02-xrp"))
+    assert_error(kit, "m02-xrp is listed under mission 1")
+
+
+@pytest.mark.parametrize("price", [None, "about 10", True])
+def test_part_without_a_real_price(kit, price):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d)[0].update(price=price))
+    assert_error(kit, "m01-xrp has no price")
+
+
+@pytest.mark.parametrize("status", ["ok", "test"])
+def test_checked_price_needs_a_quote_date(kit, status):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: (rows(d)[0].update(price_status=status), rows(d)[0].pop("quoted")))
+    assert_error(kit, f"m01-xrp is marked {status} .* no quoted date")
+
+
+def test_stale_quote_is_a_warning():
+    _, warns, _ = check.run(ROOT, today=date(2027, 3, 1))
+    assert any("m01-xrp price was quoted 2026-11-24" in w for w in warns)
+
+
+@pytest.mark.parametrize("field,value,msg", [
+    ("price_status", "confirmed", "price_status should be ok, test or est"),
+    ("kind", "box", "kind should be part, optional or shipping"),
+    ("link", "http://example.com/", "link should start with https://"),
+    ("buy_with", 2, "bought with box 2; that has to be an earlier box"),
+    ("store", "corner-shop", "comes from store 'corner-shop'"),
+])
+def test_part_row_rules(kit, field, value, msg):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d)[0].update({field: value}))
+    assert_error(kit, msg)
+
+
+def test_a_store_needs_its_delivery_days(kit):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: d["stores"]["dfrobot"].update(days=[14, 7]))
+    assert_error(kit, "store dfrobot needs days")
+
+
+def test_parts_row_feature_rules(kit):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d, 2).append({"feature": "drive"}))
+    assert_error(kit, "mission 2 lists feature drive, which features.yaml puts in mission 1")
+    edit_yaml(kit / "kit/parts.yaml", lambda d: rows(d, 2).append({"feature": "teleport"}))
+    assert_error(kit, "row points at feature teleport")
+
+
+def test_parts_list_and_mission_file_agree_on_the_name(kit):
+    edit_yaml(kit / "kit/parts.yaml", lambda d: d["missions"][0].update(name="Hello Patch"))
+    assert_error(kit, "mission 1 is called 'Hello Patch', but its mission file calls it 'Wake Up, Patch'")
+
+
+# ---------- features ----------
+
+def feature(d, fid="drive"):
+    return next(f for f in d["features"] if f["id"] == fid)
+
+
+def test_duplicate_feature(kit):
+    edit_yaml(kit / "kit/features.yaml", lambda d: d["features"].append(dict(feature(d))))
+    assert_error(kit, "drive is listed twice")
+
+
+@pytest.mark.parametrize("field,value,msg", [
+    ("status", "done", "unknown status done"),
+    ("kind", "app", "kind should be one of"),
+])
+def test_feature_status_and_kind(kit, field, value, msg):
+    edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update({field: value}))
+    assert_error(kit, msg)
+
+
+def test_built_feature_needs_a_path(kit):
+    edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update(status="built"))
+    assert_error(kit, "drive is marked built but names no path")
+
+
+def test_built_feature_path_must_exist(kit):
+    edit_yaml(kit / "kit/features.yaml", lambda d: feature(d).update(status="built", path="patchos/drive.py"))
+    assert_error(kit, "its path patchos/drive.py doesn't exist")
+    (kit / "patchos").mkdir()
+    (kit / "patchos/drive.py").write_text("")
+    assert errors(kit) == []
+
+
+def test_mission_file_missing_one_of_its_features(kit):
+    edit_yaml(m01(kit), lambda d: d["features"].remove("drive"))
+    assert_error(kit, "features.yaml gives this mission drive, but the mission file doesn't list it")
+
+
+def test_mission_file_lists_another_missions_feature(kit):
+    edit_yaml(m01(kit), lambda d: d["features"].append("claw"))
+    assert_error(kit, "lists claw, which features.yaml puts in mission 2")
+
+
+def test_mission_file_lists_unknown_feature(kit):
+    edit_yaml(m01(kit), lambda d: d["features"].append("teleport"))
+    assert_error(kit, "lists feature teleport")
+
+
+# ---------- missions and ranks ----------
+
+def test_missing_mission_file(kit):
+    (kit / "kit/missions/07-zapper.yaml").unlink()
+    assert_error(kit, "no file for mission 7")
+
+
+def test_two_files_for_one_mission(kit):
+    shutil.copy(kit / "kit/missions/07-zapper.yaml", kit / "kit/missions/07-zapper-copy.yaml")
+    assert_error(kit, "mission 7 has 2 files")
+
+
+def test_mission_number_outside_range(kit):
+    shutil.copy(m01(kit), kit / "kit/missions/13-extra.yaml")
+    edit_yaml(kit / "kit/missions/13-extra.yaml", lambda d: d.update(mission=13, features=[]))
+    assert_error(kit, "13 isn't a whole number from 1 to 12")
+
+
+@pytest.mark.parametrize("change,msg", [
+    (lambda d: d["ranks"][1].update(first=5), "cover missions 1 to 12 once each"),
+    (lambda d: d["ranks"][3].update(last=11), "cover missions 1 to 12 once each"),
+    (lambda d: d["ranks"][0].update(last=13), "needs first and last missions"),
+    (lambda d: d["ranks"][0].update(color='red"><b>'), "color should be a hex color"),
+])
+def test_rank_rules(kit, change, msg):
+    edit_yaml(kit / "kit/ranks.yaml", change)
+    assert_error(kit, msg)
+
+
+@pytest.mark.parametrize("text", ["<b>wow</b>", "Tom &amp; Jerry", "a > b", "&#60;script", "`code`"])
+def test_kit_page_text_must_be_plain(kit, text):
+    edit_yaml(m01(kit), lambda d: d["page"].update(learns=text))
+    assert_error(kit, "page text has markup")
+
+
+def test_guide_status_must_be_known(kit):
+    edit_yaml(m01(kit), lambda d: d["guide"].update(status="done"))
+    assert_error(kit, "guide status should be")
+
+
+# ---------- guide steps ----------
+
+def step(d, i=0):
+    return d["guide"]["steps"][i]
+
+
+@pytest.mark.parametrize("status", ["draft", "ready"])
+def test_guide_with_no_steps(kit, status):
+    edit_yaml(m01(kit), lambda d: d["guide"].update(status=status, steps=[]))
+    assert_error(kit, f"guide is marked {status} but has no steps")
+
+
+def test_duplicate_step_id(guided):
+    edit_yaml(m01(guided), lambda d: d["guide"]["steps"].append(dict(step(d))))
+    assert_error(guided, "step id m01-s01 is used twice")
+
+
+def test_step_id_prefix(guided):
+    edit_yaml(m01(guided), lambda d: step(d).update(id="m02-s01"))
+    assert_error(guided, "should start with m01-s")
+
+
+@pytest.mark.parametrize("field", ["title", "who", "minutes", "text", "check"])
+def test_step_missing_field(guided, field):
+    edit_yaml(m01(guided), lambda d: step(d).pop(field))
+    assert_error(guided, f"missing {field}")
+
+
+def test_step_who_must_be_known(guided):
+    edit_yaml(m01(guided), lambda d: step(d).update(who="robot"))
+    assert_error(guided, "who should be one of")
+
+
+def test_step_uses_unknown_part(guided):
+    edit_yaml(m01(guided), lambda d: step(d)["parts"].append("m01-flux-capacitor"))
+    assert_error(guided, "uses part m01-flux-capacitor")
+
+
+def test_step_uses_part_from_a_later_box(guided):
+    edit_yaml(m01(guided), lambda d: step(d)["parts"].append("m02-claw"))
+    assert_error(guided, "uses m02-claw, which doesn't arrive until mission 2")
+
+
+def test_part_in_box_no_step_uses(guided):
+    edit_yaml(m01(guided), lambda d: step(d)["parts"].remove("m01-nest"))
+    assert_error(guided, "part m01-nest is in the box but no guide step uses it")
+
+
+def test_optional_parts_need_no_step(guided):
+    assert not any("m01-charger" in e for e in errors(guided))
+
+
+def test_step_mentions_unknown_feature(guided):
+    edit_yaml(m01(guided), lambda d: step(d).setdefault("features", []).append("teleporter"))
+    assert_error(guided, "mentions feature teleporter")
+
+
+def test_ready_guide_cannot_have_verify_notes_or_planned_features(guided):
+    edit_yaml(m01(guided), lambda d: d["guide"].update(status="ready"))
+    errs = errors(guided)
+    assert any("still to verify" in e for e in errs)
+    assert any("relies on moods, which is still planned" in e for e in errs)
+
+
+def test_step_names_missing_bench_test(guided):
+    edit_yaml(m01(guided), lambda d: step(d).update(bench=["test_does_not_exist"]))
+    assert_error(guided, "names bench test test_does_not_exist")
+
+
+@pytest.mark.parametrize("src,counts", [
+    ("def test_ghost():\n    pass\n", True),
+    ("class TestGhost:\n    def test_ghost(self):\n        pass\n", True),
+    ("import pytest\n\n@pytest.mark.skipif(False, reason='x')\ndef test_ghost():\n    pass\n", True),
+    ("async def test_ghost():\n    pass\n", True),
+    ("class Helpers:\n    def test_ghost(self):\n        pass\n", False),
+    ("def helper():\n    def test_ghost():\n        pass\n", False),
+    ("import pytest\n\n@pytest.mark.skip\ndef test_ghost():\n    pass\n", False),
+    ("from pytest import mark\n\n@mark.skip\ndef test_ghost():\n    pass\n", False),
+    ("import pytest\n\n@pytest.mark.skipif(True, reason='x')\ndef test_ghost():\n    pass\n", False),
+    ("import pytest\npytestmark = pytest.mark.skip\n\ndef test_ghost():\n    pass\n", False),
+    ("import pytest\n\ndef test_ghost():\n    pytest.skip('later')\n", False),
+    ("class TestG:\n    def __init__(self):\n        pass\n\n    def test_ghost(self):\n        pass\n", False),
+])
+def test_bench_tests_match_what_pytest_runs(guided, src, counts):
+    (guided / "bench/test_ghost.py").write_text(src)
+    edit_yaml(m01(guided), lambda d: step(d).update(bench=["test_ghost"]))
+    errs = errors(guided)
+    assert (not any("test_ghost" in e for e in errs)) == counts, errs
+
+
+# ---------- the site ----------
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs, self.ids = [], set()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if tag == "a" and a.get("href"):
+            self.hrefs.append(a["href"])
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("dist")
+    build_site.build(out)
+    return out
+
+
+@pytest.fixture
+def guided_site(tmp_path, monkeypatch):
+    """The site built from the real kit plus the test guide for Mission 1."""
+    import copy
+    real = build_site.load
+
+    def with_guide():
+        parts, features, missions = real()
+        missions[0]["guide"] = copy.deepcopy(TEST_GUIDE)
+        return parts, features, missions
+    monkeypatch.setattr(build_site, "load", with_guide)
+    build_site.build(tmp_path)
+    return tmp_path
+
+
+def test_site_has_every_page(site):
+    names = {str(p.relative_to(site)) for p in site.rglob("*.html")}
+    assert names == {"index.html", "crate.html", "guide/index.html"}      # no box has a guide yet
+    assert (site / ".nojekyll").exists()
+
+
+def test_a_written_guide_gets_its_page(guided_site):
+    assert (guided_site / "guide/m01.html").exists()
+    assert 'href="m01.html"' in (guided_site / "guide/index.html").read_text()
+    assert 'href="guide/m01.html"' in (guided_site / "crate.html").read_text()
+
+
+def test_guide_lists_every_box_part(guided_site):
+    html = (guided_site / "guide/m01.html").read_text()
+    parts = yaml.safe_load((ROOT / "kit/parts.yaml").read_text())
+    for r in next(m for m in parts["missions"] if m["mission"] == 1)["rows"]:
+        assert build_site.e(r["name"]) in html, r["id"]
+
+
+def test_guide_steps_are_anchored_and_link_to_prefilled_issues(guided_site):
+    p = Links()
+    p.feed((guided_site / "guide/m01.html").read_text())
+    for s in TEST_GUIDE["steps"]:
+        assert s["id"] in p.ids
+    issues = [h for h in p.hrefs if "issues/new" in h]
+    assert len(issues) == 2 * len(TEST_GUIDE["steps"])
+    for h in issues:
+        assert h.startswith("https://github.com/opencrates/patch/issues/new?")
+        q = parse_qs(urlparse(h).query)
+        assert q["labels"][0].startswith("feedback,") and q["title"][0].startswith("[m01-s")
+        assert "Kit version:" in q["body"][0]
+
+
+def test_guide_badges_say_what_isnt_proven(guided_site):
+    html = (guided_site / "guide/m01.html").read_text()
+    assert "To verify: Made up for the tests." in html
+    assert "Software coming: Animated eyes and moods on the OLED" in html
+    assert "Draft: help us test it" in html
+
+
+def test_internal_links_resolve(guided_site):
+    for page in guided_site.rglob("*.html"):
+        p = Links()
+        p.feed(page.read_text())
+        for h in p.hrefs:
+            if h.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = (page.parent / h.split("#")[0]).resolve()
+            if target.is_dir():
+                target = target / "index.html"
+            assert target.exists(), f"{page.relative_to(guided_site)} links to missing {h}"
+
+
+def test_outside_links_are_https(site):
+    for page in site.rglob("*.html"):
+        p = Links()
+        p.feed(page.read_text())
+        assert all(h.startswith("https://") for h in p.hrefs if h.startswith("http")), page
+
+
+def test_kid_page_has_all_twelve_missions_in_their_ranks(site):
+    html = (site / "index.html").read_text()
+    for f in sorted((ROOT / "kit/missions").glob("*.yaml")):
+        m = yaml.safe_load(f.read_text())
+        assert build_site.e(m["name"]) in html and build_site.e(m["page"]["learns"]) in html
+    for r in build_site.ranks():
+        assert f">{r['name']}</span><span>Missions {r['first']}–{r['last']}" in html
+
+
+def test_kid_page_is_a_full_standards_document(site):
+    for page in ("index.html", "crate.html"):
+        head = (site / page).read_text()[:200].lower()
+        assert head.startswith("<!doctype html>") and '<html lang="en">' in head
+
+
+def test_pages_escape_kit_text():
+    parts, features, missions = build_site.load()
+    missions[0]["page"]["learns"] = "<img src=x onerror=alert(1)>"
+    parts["missions"][0]["rows"][0]["name"] = "<img src=x onerror=alert(2)>"
+    parts["stores"]["sparkfun"]["name"] = '"><script>alert(3)</script>'
+    kid = build_site.kid_page(missions, parts, features)
+    crate = build_site.crate_page(parts, features, missions)
+    assert "<img src=x" not in kid + crate and "<script>alert(3)" not in crate
+
+
+def test_rebuild_removes_withdrawn_pages(tmp_path):
+    (tmp_path / "guide").mkdir()
+    (tmp_path / "guide" / "m07.html").write_text("old")
+    build_site.build(tmp_path)
+    assert not (tmp_path / "guide" / "m07.html").exists()
+
+
+def test_build_refuses_to_wipe_an_unexpected_folder(tmp_path):
+    (tmp_path / "important.txt").write_text("keep")
+    with pytest.raises(SystemExit):
+        build_site.build(tmp_path)
+    assert (tmp_path / "important.txt").read_text() == "keep"
+
+
+def test_build_ignores_finder_files_and_refuses_nested_strangers(tmp_path):
+    build_site.build(tmp_path)
+    (tmp_path / ".DS_Store").write_text("x")
+    build_site.build(tmp_path)                                      # fine: Finder's file
+    (tmp_path / "guide" / "family-notes.txt").write_text("keep")
+    with pytest.raises(SystemExit):
+        build_site.build(tmp_path)
+    assert (tmp_path / "guide" / "family-notes.txt").exists()
+
+
+def test_broken_kit_leaves_the_old_site(tmp_path, monkeypatch):
+    build_site.build(tmp_path)
+    monkeypatch.setattr(build_site, "load", lambda: (_ for _ in ()).throw(yaml.YAMLError("bad kit")))
+    with pytest.raises(yaml.YAMLError):
+        build_site.build(tmp_path)
+    assert (tmp_path / "index.html").exists() and (tmp_path / "crate.html").exists()
+
+
+# ---------- the crate guide and the numbers ----------
+
+def money_in(html, label):
+    m = re.search(r"<b>(\$[\d,]+)</b><span>" + re.escape(label), html)
+    return m and m.group(1)
+
+
+def test_crate_guide_has_a_box_for_every_mission_with_its_real_total(site):
+    html = (site / "crate.html").read_text()
+    parts, features, missions = build_site.load()
+    year = 0
+    for m in missions:
+        n = m["mission"]
+        rows_n = build_site.box_rows(parts, n)
+        cost = build_site.box_cost(rows_n)
+        year += cost
+        box = html[html.index(f'id="box-{n}"'):]
+        box = box[:box.index("</details>")]
+        assert f"<b>{build_site.usd(cost, False)}</b>" in box, n
+        for r in rows_n:
+            assert build_site.e(r["name"].removeprefix("Optional: ")) in box, (n, r["id"])
+    assert money_in(html, "parts for the whole year") == build_site.usd(year, False)
+
+
+def test_the_year_matches_the_parts_research():
+    """The parts research (2026-11-24) totaled about $387 for one of each part, before shipping and the charger."""
+    parts, _, missions = build_site.load()
+    year = sum(build_site.box_cost(build_site.box_rows(parts, m["mission"])) for m in missions)
+    assert round(year) == 387
+
+
+def test_optional_extras_stay_out_of_the_totals():
+    parts, _, _ = build_site.load()
+    rows_1 = build_site.box_rows(parts, 1)
+    assert any(r["kind"] == "optional" for r in rows_1)
+    assert build_site.box_cost(rows_1) == pytest.approx(sum(r["price"] for r in rows_1 if r["kind"] == "part"))
+
+
+def test_each_store_order_adds_up(site):
+    html = (site / "crate.html").read_text()
+    for table in re.findall(r'<div class="order"><table><tbody>(.*?)</tbody>', html):
+        for block in re.split(r'(?=<tr class="store">)', table)[1:]:
+            total = float(re.search(r'<th class="num">\$([\d,.]+)</th>', block).group(1).replace(",", ""))
+            items = [float(x.replace(",", "")) for x in re.findall(r'<td class="num">\$([\d,.]+)', block)]
+            assert abs(sum(items) - total) < 0.01, block[:120]
+
+
+def test_order_ahead_follows_the_slowest_store():
+    parts = build_site.load()[0]
+    stores = parts["stores"]
+    assert build_site.ahead(build_site.box_lead(build_site.box_rows(parts, 3), stores)) == "order 2 weeks ahead"  # DFRobot
+    assert build_site.ahead(build_site.box_lead(build_site.box_rows(parts, 11), stores)) == "order a week ahead"   # stickers
+    assert build_site.ahead(0) == "nothing to order ahead"
+
+
+def test_the_kid_page_and_crate_guide_agree_on_costs(site):
+    kid, crate = (site / "index.html").read_text(), (site / "crate.html").read_text()
+    assert f"<b>{money_in(crate, 'parts for the whole year')}</b><span>in parts for the year" in kid
+    assert f"<b>{money_in(crate, 'Box 1, the robot itself')}</b><span>Box 1, the robot itself" in kid
+    assert not re.search(r"<!--[A-Z]+-->", kid + crate), "every placeholder filled"
+
+
+def test_both_pages_say_nobody_has_built_it_yet(site):
+    for page in ("index.html", "crate.html"):
+        assert "Nobody has built Patch yet" in (site / page).read_text(), page
+
+
+def test_the_pages_point_at_the_public_repo_and_its_licenses(site):
+    for page in ("index.html", "crate.html"):
+        html = (site / page).read_text()
+        assert 'href="https://github.com/opencrates/patch"' in html, page
+        assert 'Patch is an <a href="https://opencrates.org/">Open Crate</a>' in html, page
+    crate = (site / "crate.html").read_text()
+    assert "MIT-licensed" in crate and "CC BY-SA" in crate
+    assert (ROOT / "LICENSE").read_text().startswith("MIT License")
+    assert "Attribution-ShareAlike 4.0" in (ROOT / "LICENSE-content").read_text()
+
+
+# ---------- words and privacy ----------
+
+def whole_word(w: str) -> str:
+    """A regex for w that won't match inside a longer word, but still matches 'name@' at the start of an address."""
+    w = w.lower()
+    return (r"(?<!\w)" if w[:1].isalnum() else "") + re.escape(w) + (r"(?!\w)" if w[-1:].isalnum() else "")
+
+
+def test_whole_word_matches_an_address_prefix_but_not_inside_words():
+    assert re.search(whole_word("pat@"), "mail pat@example.test") and not re.search(whole_word("pat@"), "spat@x")
+    assert re.search(whole_word("64105"), "zip 64105.") and not re.search(whole_word("64105"), "1641059")
+
+
+def test_site_keeps_private_things_private(site):
+    text = "".join(p.read_text() for p in site.rglob("*.html")).lower()
+    words = re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<style\b.*?</style>", " ", text))     # the words a reader sees
+    for secret in ("pricing model", "margin", "refund", "signups", "per month", *PRIVATE):
+        assert not re.search(whole_word(secret), words), secret
+    for secret in PRIVATE:
+        assert not re.search(whole_word(secret), text), secret
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text), "no email addresses on the public site"
+
+
+@pytest.mark.parametrize("page", ["index.html", "crate.html", "guide/index.html"])
+def test_nothing_on_the_pages_is_selling(site, page):
+    html = (site / page).read_text().lower()
+    for words in ("buy now", "subscribe", "best value", "/month", "suggested price", "skip or cancel", "installments",
+                  "ships with", "add to cart", "order now", "ask us"):
+        assert not re.search(whole_word(words), html), words
+
+
+@pytest.mark.parametrize("page", ["index.html", "crate.html", "guide/index.html"])
+def test_make_only_ever_means_making_the_crate(site, page):
+    """Open Crates' words: a grown-up makes the crate (orders, prints, packs), a kid builds what's in it, and someone
+    designs a crate. 'Make' never means anything else on the pages families read."""
+    text = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", (site / page).read_text())
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))
+    loose = [m.group(0) for m in re.finditer(r"(?i)\b(make|makes|making|made|maker|makers)\b.{0,24}", text)
+             if not re.match(r"(?i)(make|makes|making) the crates?\b", m.group(0))]
+    assert not loose, loose
+
+
+def test_readme_has_no_hand_copied_numbers():
+    """Costs live in kit/parts.yaml and the pages built from it; a dollar figure in the README would drift."""
+    assert not re.search(r"\$\d", (ROOT / "README.md").read_text())
+
+
+@pytest.mark.skipif(not PRIVATE, reason="no .private-words file in this copy")
+def test_no_private_words_anywhere_in_the_repo():
+    import subprocess
+    files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True,
+                           check=True).stdout.decode().split("\0")
+    found = []
+    for name in filter(None, files):
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        text = path.read_bytes().decode("utf-8", "ignore").lower()
+        found += [f"{name}: {w}" for w in PRIVATE if re.search(whole_word(w), text)]
+    assert not found, found

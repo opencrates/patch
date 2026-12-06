@@ -1,87 +1,116 @@
 # Patch: an Open Crate
 
-**One robot that learns a new skill every month. Ages 10+ (target).** Patch is a small wheeled robot your kid builds in the first box,
-then upgrades for a year: a claw, a voice, a camera, a laser scanner, and a way to find its way home. Same robot,
-a new power every month, so it stays on the desk instead of ending up in a basket.
+**One robot that learns a new skill every month. Ages 10+ (target).** Patch is a small wheeled robot your kid builds
+in the first box, then upgrades for a year: a claw, a voice, a camera, a laser scanner, and a way to find its way
+home. Same robot, a new power every month, so it stays on the desk instead of ending up in a basket.
 
-> **Status: early idea. You can't run this crate today.** Its parts were researched on 2026-11-24
-> (`kit/parts.yaml`), but nobody has built Patch yet, and its software, printed parts and mission books don't exist.
-> If you want to help design it, see "What's not done" and open an issue.
+> **Status: still being designed. You can't run this crate today.** Every box has a researched parts list, but
+> nobody has built Patch yet, and its software (PatchOS), printed-part designs and mission books don't exist. The
+> site says so on every page. If you want to help, see "What's not done" and open an issue.
 
 Patch is part of [Open Crates](https://opencrates.org/): open-source build crates for kids. Nothing is sold here.
 A grown-up makes the crate, buying each mission's parts from the list. The kid builds what's in it.
 
+Site: the kid page (`index.html`), the grown-ups' crate guide (`crate.html`: every box as one order per store, how
+early to order, cost trade-offs) and the build guide (`guide/`), published from this repo by GitHub Pages at
+https://opencrates.org/patch/. The year's costs are on the crate guide, worked out from `kit/parts.yaml`.
+
 ## How it would work
 
-Each month is one box, and each box is one mission: twelve of them.
+Each month is one box, and each box is one mission: twelve of them, in four ranks (Rookie, Builder, Pilot, Legend).
 
-- **You make the crate.** Each mission lists its parts, what each one does, a US price, and where to buy it
-  (`kit/parts.yaml`). Order a box's parts, print its mission book and challenge cards, pack the box, pick the day.
+- **You make the crate.** Order a box's parts (one order per store), print its mission book and challenge cards,
+  print its 3D-printed parts, pack the box, pick the day.
 - **Your kid builds it.** About an hour per box, no soldering: everything snaps, screws or plugs together. Then
   they teach Patch the new skill in a web browser, starting with blocks and ending in real Python.
 - **Between boxes:** four 15-minute challenge cards, one a week, so Patch never just sits.
-- **It remembers.** Patch keeps its name, its skills and its records all year, and every three missions your kid
-  ranks up: Rookie, Builder, Pilot, Legend.
+- **It remembers.** PatchOS will keep Patch's name, skills and records all year, and rank it up every three missions.
 
 Patch is built on [XRP](https://www.sparkfun.com/experiential-robotics-platform-xrp-kit.html), the open-source
-classroom robot from SparkFun and WPI. It has motors that count their own turns (so it can drive exact distances), a
-gyro that knows which way it's facing, plug-in sensor ports, Wi-Fi and Bluetooth. Kids code it in a browser, so
-there's no app that can disappear.
+classroom robot from SparkFun and WPI. Kids code it in XRPCode in Chrome or Edge on a Windows PC, Mac or Chromebook
+(not iPad). Why XRP, power, wiring and the bench tests a real build needs are in `docs/research.md`.
 
-## The 12 missions
+## One source of truth
 
-| # | Mission | Patch learns to… | Parts (US retail) |
-|---|---|---|---|
-| 1 | Wake Up, Patch | drive, blink, beep, and tell you when it's dizzy | $178 |
-| 2 | Grabber | pick things up and deliver them | $18 |
-| 3 | Hey Patch | answer to its own name and follow voice commands | $18 |
-| 4 | Line Racer | race a track and grab power-ups: green for turbo, red for a spin-out | $25 |
-| 5 | Turtle Artist | draw with a pen, and launch tricks from a remote with no laptop | $19 |
-| 6 | Patch Sees | recognize faces, follow a ball and read tag cards | $43 |
-| 7 | Zapper | control the TV and get driven by any old remote | $7 |
-| 8 | Stunts and Ring Clear | balance on a seesaw and push cans out of a ring | $19 |
-| 9 | Laser Scanner | sweep the room with an eye-safe laser and draw what's around it on a radar-style screen | $21 |
-| 10 | Mission Control | read the room's weather and show a dashboard on your phone | $11 |
-| 11 | Navigator | find its way home from anywhere in the room | $10 |
-| 12 | Olympics and Inventor | run the Patch Olympics, and use a skill you design yourself | $17 |
+Every fact lives in exactly one place. Everything else is generated from it and checked against it. This is the
+same layout as [Skywave](https://github.com/opencrates/skywave), the first Open Crate.
 
-**About $387 in parts for the year,** most of it in Box 1 (the XRP kit is $120). That's for one of each part at US
-retail on 2026-11-24, before shipping. Add about $19 for a six-bay AA charger if you don't have one. Many rows are
-still estimates (printed parts, mats, generic hardware), and a few are custom parts nobody sells yet (the keyed
-wiring harnesses and the printed mounts), so treat the total as a starting point. Each mission's
-build, box contents and weekly challenges are in `kit/missions.yaml`.
+| What | Where | Generated into |
+|---|---|---|
+| Parts, prices, stores, delivery days, quote dates | `kit/parts.yaml` | crate guide, the kid page's costs, guide "What to buy" tables |
+| Every promised feature and its status | `kit/features.yaml` | crate guide's "Write PatchOS" list, guide badges ("Software coming") |
+| Mission copy, box contents, weekly challenges, guide steps | `kit/missions/NN-*.yaml` | kid page, crate guide, guide pages |
+| The four ranks and their colors | `kit/ranks.yaml` | kid page, crate guide |
+| Bench tests (none yet) | `bench/` | named by guide steps' `bench:` field |
 
-## What you need at home
+`tools/check.py` fails if any of these drift apart:
 
-- A Windows PC, Mac or Chromebook with Chrome or Edge. iPads don't work, because Safari can't talk to USB or
-  Bluetooth devices. Some school-managed Chromebooks block these features too.
-- Six rechargeable AA batteries (NiMH) and a charger. There are no lithium cells anywhere.
-- A 3D printer, or a friend or library with one, for the printed mounts. Their designs don't exist yet.
+- a part id is used twice, or doesn't start with its mission number (`m01-`);
+- a part has no price, an unknown `price_status` or `kind`, a store the stores list doesn't have, or a link that
+  isn't https;
+- a part marked `ok` or `test` (price checked at the store) has no `quoted` date;
+- a part is bought with a box that isn't an earlier one (`buy_with`);
+- a store's delivery `days` aren't `[fewest, most]`;
+- a feature is listed twice, has an unknown status or kind, or is marked built without a `path:` that exists;
+- a mission file and `features.yaml` disagree about which mission owns a feature;
+- the parts list and a mission file call a mission by different names;
+- a mission has no file (or two), or a mission number is outside 1–12;
+- the ranks don't cover missions 1–12 exactly once, or a rank's color isn't a hex color;
+- a guide marked `draft` or `ready` has no steps;
+- a guide step reuses an id, misses a field, names an unknown `who`, uses a part that isn't in `parts.yaml` or
+  arrives in a later mission, mentions an unknown feature, or names a bench test pytest wouldn't actually run;
+- a part is in the box but no guide step uses it (once the box has a guide);
+- a guide marked `ready` still has `verify:` notes or relies on a planned feature (warnings while `draft`);
+- kit text contains markup (the pages show it as written, so it must be plain words).
 
-## Safety and privacy
+`tests/test_tools.py` breaks a copy of the kit in each of these ways and checks the error appears. Prices quoted
+more than 60 days ago are warnings.
 
-- Small parts: keep them away from little siblings.
-- The camera and voice module do their work on the robot, offline. Wi-Fi would be used only for Mission 10's
-  dashboard, and nothing would be recorded or uploaded.
-- "Ghost races" (racing a friend's saved lap time) would use shared race codes, not accounts.
+Feature status moves `planned -> built -> bench-tested -> family-tested`. A guide moves
+`not-written -> draft -> ready` once every step has a family's "this worked". Part prices are marked `ok` (checked
+at the store), `test` (checked, but nobody has confirmed the part works on Patch) or `est` (an estimate: generic,
+printed or custom parts, or a price not pinned down).
+
+## Work on it
+
+```bash
+uv sync
+uv run python tools/check.py        # sync check
+uv run pytest --cov=tools           # the sync rules and the site, on a copy of the kit
+uv run python tools/build_site.py   # site/dist
+```
+
+Change facts in `kit/`, never in `site/dist` (it's rebuilt on every push and isn't in git). Don't write guide steps
+from memory of a product's manual: a guide comes from a real build, and anything not yet confirmed on one goes in
+the step's `verify:` field.
 
 ## What's not done
 
-- **PatchOS,** the software that gives Patch its personality: a "brain" file on the robot (name, birthday,
+- **A first real build** of Box 1, with photos, timed with a kid. Its notes become the first guide.
+- **PatchOS,** the MicroPython that gives Patch its personality: a "brain" file on the robot (name, birthday,
   experience points, records, skills), a part detector that reacts when a new module is plugged in ("I can SEE!"),
-  a skill launcher, and a `patch` Python library on top of XRPCode (XRP's free browser coding tool).
-- **Mission books and challenge cards** for all 12 missions.
-- **Designs for the printed parts:** tool mount, claw and pen mounts, USB nest, garage, mats.
+  a skill launcher, and a `patch` Python library on top of XRPCode. Its features are listed in
+  `kit/features.yaml`, all `planned`.
+- **Mission books and challenge cards** for all 12 missions. Patch's book format (challenge cards and ranks rather
+  than Skywave's three levels per mission) still has to be designed.
+- **Designs for the printed and custom parts:** tool mount, claw and pen mounts, USB nest, garage, mats, and the
+  keyed wiring harnesses. The crate guide lists them.
 - **Bench tests** on a real build: battery life on 6×AA, USB-only desk mode, camera power, voice while driving, the
   tool mount, weight and balance, and table-edge stopping. The full list is in `docs/research.md`.
+- **Delivery times:** every store's days in `kit/parts.yaml` are estimates (`seen: est`), not checkout quotes.
+- **A trademark check** on the name.
 
-## Files
+## Help out
 
-- `kit/missions.yaml`: the 12 missions and four ranks.
-- `kit/parts.yaml`: every part by mission, with price, status (confirmed, bench-test, estimate), store and link.
-- `docs/research.md`: why XRP, power, wiring, computers, similar products, and the bench tests to run.
+Open an issue for a price that changed, a dead link, a part that didn't fit, or a build that worked or tripped you
+up. Pull requests are welcome: change facts in `kit/`, then run the commands above.
+
+Never put a family's location, names or contact details in an issue, a commit or the kit. Maintainers can list
+words that must never be published in a git-ignored `.private-words` file (one per line); `tests/test_tools.py`
+then fails if any of them appears anywhere in the repo or on the site.
 
 ## License
 
-Code: MIT (`LICENSE`). Kit content and docs: CC BY-SA 4.0 (`LICENSE-content`). Patch isn't affiliated with
-SparkFun or WPI; XRP is their open-source platform, and Qwiic is a SparkFun trademark.
+Code (the tools and tests, and PatchOS when it exists): MIT (`LICENSE`). Kit content, docs, page templates and the
+site built from them: CC BY-SA 4.0 (`LICENSE-content`). Patch isn't affiliated with SparkFun or WPI; XRP is their
+open-source platform, and Qwiic is a SparkFun trademark.

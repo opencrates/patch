@@ -1,349 +1,523 @@
-# Every part for Patch's 12 missions, US retail at quantity 1, checked 2026-11-24.
-# status: confirmed (manufacturer docs say it fits), bench-test (should work, nobody documents this combo),
-# estimate (generic or printed part, price not pinned down). Prices move: check before you order.
-checked: '2026-11-24'
+# Every part in Patch's kit, in the order the parts lists show them.
+# Edit prices here; the crate guide, the kid page's costs and any guide's "What to buy" table are generated from it.
+# price_status: ok = price checked at the store (with a quoted date), test = price checked but the fit is unproven
+# (a bench test on a real build will tell), est = estimate (generic, printed or custom part, or a price not pinned down).
+# kind: part = in the box; optional = not in the box, listed separately. generic: any store has it.
+# Prices are US retail at quantity 1 from the parts research on 2026-11-24. Nobody has built Patch yet.
+currency: USD
+
+# Where each part comes from (`store:` on every row), and how long an order usually takes to arrive, in days.
+# The crate guide groups each box's parts into one order per store and works out how early to order.
+# quoted: delivery time seen at checkout; est: a typical figure, not yet checked. None of Patch's are checked yet.
+stores:
+  sparkfun: {name: SparkFun, url: 'https://www.sparkfun.com/', days: [2, 5], seen: est}
+  adafruit: {name: Adafruit, url: 'https://www.adafruit.com/', days: [2, 5], seen: est}
+  dfrobot: {name: DFRobot, url: 'https://www.dfrobot.com/', days: [7, 14], seen: est, note: Ships from overseas}
+  seeed: {name: Seeed Studio, url: 'https://www.seeedstudio.com/', days: [7, 14], seen: est, note: "Delivery time not checked yet; some items ship from overseas"}
+  robotshop: {name: RobotShop, url: 'https://www.robotshop.com/', days: [3, 7], seen: est}
+  online: {name: Any online store, days: [2, 7], seen: est, note: "Generic parts: any store you like, often cheapest in a multi-pack"}
+  print3d: {name: Your 3D printer, days: [0, 0], seen: est, note: "Or a friend's or the library's. The designs don't exist yet"}
+  print: {name: Your printer, days: [0, 0], seen: est, note: Paper cards and tags printed at home}
+  custom: {name: Not sold yet, days: [0, 0], seen: est, note: "A custom part someone still has to design; price is a guess"}
 missions:
 - mission: 1
   name: Wake Up, Patch
-  note: 'Box 1 is a complete robot with a face. Four weekly mini-missions: drive, moods, don''t bump, follow my
-    hand.'
+  note: >-
+    Box 1 is a complete robot with a face. The XRP kit is the biggest single cost in the year.
   rows:
-  - name: XRP robot kit
+  - id: m01-xrp
+    name: XRP robot kit
     model: SparkFun KIT-27644
-    job: Controller (RP2350B, Wi-Fi, Bluetooth, gyro), snap chassis, 2 encoder motors, wheels, servo, ultrasonic
-      and line sensors
-    price_usd: 119.95
-    status: confirmed
-    store: SparkFun
-    url: https://www.sparkfun.com/experiential-robotics-platform-xrp-kit.html
+    job: >-
+      Controller (RP2350B, Wi-Fi, Bluetooth, gyro), snap chassis, 2 encoder motors, wheels, servo, ultrasonic and
+      line sensors
+    price: 119.95
+    price_status: ok
+    kind: part
+    store: sparkfun
+    quoted: '2026-11-24'
     note: No soldering anywhere
-  - name: OLED eyes
+    link: https://www.sparkfun.com/experiential-robotics-platform-xrp-kit.html
+  - id: m01-oled
+    name: OLED eyes
     model: Seeed Grove OLED 0.96" SSD1315, 128×64
     job: Animated eyes and moods
-    price_usd: 6
-    status: confirmed
-    store: Seeed Studio
-    url: https://www.seeedstudio.com/Grove-OLED-Display-0-96-SSD1315-p-4294.html
-  - name: Qwiic-to-Grove cable
+    price: 6
+    price_status: ok
+    kind: part
+    store: seeed
+    quoted: '2026-11-24'
+    link: https://www.seeedstudio.com/Grove-OLED-Display-0-96-SSD1315-p-4294.html
+  - id: m01-qwiic-grove
+    name: Qwiic-to-Grove cable
     model: SparkFun PRT-15109
-    price_usd: 1.95
-    status: confirmed
-    store: SparkFun
-    url: https://www.sparkfun.com/qwiic-cable-grove-adapter-100mm.html
-  - name: Qwiic hub
+    job: Connects the Grove eyes to XRP's Qwiic port
+    price: 1.95
+    price_status: ok
+    kind: part
+    store: sparkfun
+    quoted: '2026-11-24'
+    link: https://www.sparkfun.com/qwiic-cable-grove-adapter-100mm.html
+  - id: m01-qwiic-hub
+    name: Qwiic hub
     model: SparkFun Qwiic MultiPort
     job: Four devices share Qwiic 0
-    price_usd: 2.5
-    status: estimate
-    store: SparkFun
-  - name: Buzzer
+    price: 2.5
+    price_status: est
+    kind: part
+    store: sparkfun
+  - id: m01-buzzer
+    name: Buzzer
     model: Qwiic buzzer
     job: Beeps, songs, sound effects
-    price_usd: 7.95
-    status: estimate
-    store: SparkFun
-    note: Price and address to confirm
-  - name: 6×AA holder
+    price: 7.95
+    price_status: est
+    kind: part
+    store: sparkfun
+    note: Price and I2C address to confirm
+  - id: m01-battery-holder
+    name: 6×AA holder
     model: 'Adafruit #248, 5.5/2.1 mm plug'
     job: 7.2 V keeps XRP above its 4.8 V minimum
-    price_usd: 2.5
-    status: confirmed
-    store: Adafruit
-    url: https://www.adafruit.com/product/248
-  - name: Rechargeable batteries
+    price: 2.5
+    price_status: ok
+    kind: part
+    store: adafruit
+    quoted: '2026-11-24'
+    note: XRP's chassis is molded for 4×AA; whether the 6×AA holder fits is a bench test
+    link: https://www.adafruit.com/product/248
+  - id: m01-batteries
+    name: Rechargeable batteries
     model: 6× AA low-self-discharge NiMH, precharged
     job: Ready to drive out of the box
-    price_usd: 20
-    status: estimate
-    store: generic
-    note: Charger sold separately ($19 add-on, 6-bay)
-  - name: USB nest
+    price: 20
+    price_status: est
+    kind: part
+    store: online
+    generic: true
+  - id: m01-nest
+    name: USB nest
     model: Printed stand + USB-C cable
     job: Desk Pet Mode on wall power
-    price_usd: 8
-    status: bench-test
-    store: generic
-    note: Confirm XRP logic runs on USB alone
-  - name: Spare-pin harness
+    price: 8
+    price_status: est
+    kind: part
+    store: print3d
+    note: Bench test first that XRP's logic runs on USB alone
+  - id: m01-harness
+    name: Spare-pin harness
     model: Keyed 2×20 header harness
-    job: Replaces loose jumpers for later modules
-    price_usd: 3
-    status: estimate
-    store: generic
-    note: Custom part
-  - name: Tool and cable pack
+    job: Replaces loose jumper wires for later modules
+    price: 3
+    price_status: est
+    kind: part
+    store: custom
+  - id: m01-tools
+    name: Tool and cable pack
     model: Small screwdriver, spare Qwiic cables
-    price_usd: 6
-    status: estimate
-    store: generic
+    job: For this box and every later one
+    price: 6
+    price_status: est
+    kind: part
+    store: online
+    generic: true
+  - id: m01-charger
+    name: 'Optional: AA charger'
+    model: 6-bay NiMH charger
+    job: Recharges the six AAs
+    price: 19
+    price_status: est
+    kind: optional
+    store: online
+    note: Not in the box; skip it if you already have a NiMH charger
 - mission: 2
   name: Grabber
   rows:
-  - name: Claw
+  - id: m02-claw
+    name: Claw
     model: Kitronik Klaw MK2 (servo included)
     job: Grabs cubes, balls and snacks
-    price_usd: 12
-    status: bench-test
-    store: RobotShop
-    url: https://ca.robotshop.com/products/kitronik-klaw-mk2-robotic-gripper-kit
-    note: US price unconfirmed; about CA$15
-  - name: Front tool mount
+    price: 12
+    price_status: est
+    kind: part
+    store: robotshop
+    note: US price not confirmed (about CA$15 at RobotShop Canada); the fit on XRP is a bench test
+    link: https://ca.robotshop.com/products/kitronik-klaw-mk2-robotic-gripper-kit
+  - id: m02-tool-mount
+    name: Front tool mount
     model: Printed quick-swap mount
-    job: Claw and wedge clip here (loadouts); the Box 1 servo lifts the claw
-    price_usd: 3
-    status: estimate
-    store: generic
-  - name: Delivery cubes
+    job: The claw and the sumo wedge clip here; the Box 1 servo lifts the claw
+    price: 3
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m02-cubes
+    name: Delivery cubes
     model: Foam cubes and cups
-    price_usd: 3
-    status: estimate
-    store: generic
+    job: Things to pick up and deliver
+    price: 3
+    price_status: est
+    kind: part
+    store: online
+    generic: true
 - mission: 3
   name: Hey Patch
   rows:
-  - name: Voice module
+  - id: m03-voice
+    name: Voice module
     model: DFRobot Gravity Offline Voice Recognition DF2301Q
     job: Custom wake word (its name) and 17 trained commands; mic and speaker on board
-    price_usd: 16.9
-    status: bench-test
-    store: DFRobot
-    url: https://www.dfrobot.com/product-2665.html
-    note: Needs a small MicroPython I2C driver; design "stop, then listen" because motor noise defeats it
-  - name: Gravity-to-Qwiic adapter
+    price: 16.9
+    price_status: test
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
+    note: >-
+      Needs a small MicroPython I2C driver. Motor noise defeats it, so Patch stops, then listens
+    link: https://www.dfrobot.com/product-2665.html
+  - id: m03-gravity-qwiic
+    name: Gravity-to-Qwiic adapter
     model: DFRobot DFR1271
-    price_usd: 1
-    status: confirmed
-    store: DFRobot
-    url: https://www.dfrobot.com/product-3169.html
+    job: Connects the voice module to Qwiic
+    price: 1
+    price_status: ok
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
+    link: https://www.dfrobot.com/product-3169.html
 - mission: 4
   name: Line Racer
   note: The Box 1 line sensor follows the line; the color sensor reads power-up tiles.
   rows:
-  - name: Color sensor
+  - id: m04-color
+    name: Color sensor
     model: DFRobot Gravity TCS34725
     job: 'Reads power-up tiles: green turbo, red spin-out'
-    price_usd: 7.9
-    status: confirmed
-    store: DFRobot
-    url: https://www.dfrobot.com/product-1546.html
+    price: 7.9
+    price_status: ok
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
     note: Goes on Qwiic 0 (address 0x29)
-  - name: Gravity-to-Qwiic adapter
+    link: https://www.dfrobot.com/product-1546.html
+  - id: m04-gravity-qwiic
+    name: Gravity-to-Qwiic adapter
     model: DFRobot DFR1271
-    price_usd: 1
-    status: confirmed
-    store: DFRobot
-    url: https://www.dfrobot.com/product-3169.html
-  - name: RGB light bar
+    job: Connects the color sensor to Qwiic
+    price: 1
+    price_status: ok
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
+    link: https://www.dfrobot.com/product-3169.html
+  - id: m04-lights
+    name: RGB light bar
     model: Seeed Grove RGB LED Stick, 10× WS2813
     job: Race lights
-    price_usd: 5.4
-    status: bench-test
-    store: Seeed Studio
-    url: https://www.seeedstudio.com/Grove-RGB-LED-Stick-10-WS2813-Mini.html
+    price: 5.4
+    price_status: test
+    kind: part
+    store: seeed
+    quoted: '2026-11-24'
     note: On the spare-pin harness
-  - name: Race track mat
+    link: https://www.seeedstudio.com/Grove-RGB-LED-Stick-10-WS2813-Mini.html
+  - id: m04-track
+    name: Race track mat
     model: Printed vinyl, figure-8
-    price_usd: 8
-    status: estimate
-    store: generic
-  - name: Power-up tiles
+    job: The track Patch races on
+    price: 8
+    price_status: est
+    kind: part
+    store: custom
+  - id: m04-tiles
+    name: Power-up tiles
     model: Printed color tiles
-    price_usd: 3
-    status: estimate
-    store: generic
+    job: Green for turbo, red for a spin-out
+    price: 3
+    price_status: est
+    kind: part
+    store: print
 - mission: 5
   name: Turtle Artist
   note: The encoders and gyro allow exact moves; the IR remote launches skills with no laptop.
   rows:
-  - name: Pen lifter
+  - id: m05-pen-lifter
+    name: Pen lifter
     model: Printed, mounts at the axle center
     job: Drawing only works between the wheels
-    price_usd: 3
-    status: estimate
-    store: generic
-  - name: Washable markers
+    price: 3
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m05-markers
+    name: Washable markers
     model: 4 colors
-    price_usd: 4
-    status: estimate
-    store: generic
-  - name: Drawing paper roll
+    job: Patch's pens
+    price: 4
+    price_status: est
+    kind: part
+    store: online
+    generic: true
+  - id: m05-paper
+    name: Drawing paper roll
     model: 18 in wide
-    price_usd: 6
-    status: estimate
-    store: generic
-  - name: IR receiver
+    job: Patch's canvas
+    price: 6
+    price_status: est
+    kind: part
+    store: online
+    generic: true
+  - id: m05-ir-receiver
+    name: IR receiver
     model: Seeed Grove Infrared Receiver, 38 kHz
     job: Hears the remote
-    price_usd: 3.89
-    status: confirmed
-    store: Seeed Studio
-    url: https://www.seeedstudio.com/Grove-Infrared-Receiver.html
-  - name: Mini IR remote
+    price: 3.89
+    price_status: ok
+    kind: part
+    store: seeed
+    quoted: '2026-11-24'
+    link: https://www.seeedstudio.com/Grove-Infrared-Receiver.html
+  - id: m05-remote
+    name: Mini IR remote
     model: Generic NEC remote
     job: Skill launcher and driving
-    price_usd: 2
-    status: estimate
-    store: generic
+    price: 2
+    price_status: est
+    kind: part
+    store: online
+    generic: true
 - mission: 6
   name: Patch Sees
   rows:
-  - name: AI camera
+  - id: m06-camera
+    name: AI camera
     model: DFRobot HuskyLens (K210)
     job: Learns faces, colors, objects and tags with one button
-    price_usd: 34.9
-    status: bench-test
-    store: DFRobot
-    url: https://www.dfrobot.com/product-1922.html
+    price: 34.9
+    price_status: test
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
     note: Power from the 5 V servo header (about 320 mA); data over Qwiic
-  - name: Gravity-to-Qwiic adapter
+    link: https://www.dfrobot.com/product-1922.html
+  - id: m06-gravity-qwiic
+    name: Gravity-to-Qwiic adapter
     model: DFRobot DFR1271
-    price_usd: 1
-    status: confirmed
-    store: DFRobot
-    url: https://www.dfrobot.com/product-3169.html
-  - name: 5 V power lead
+    job: Connects the camera's data to Qwiic
+    price: 1
+    price_status: ok
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
+    link: https://www.dfrobot.com/product-3169.html
+  - id: m06-power-lead
+    name: 5 V power lead
     model: Servo-header to Gravity power
-    price_usd: 2
-    status: estimate
-    store: generic
-  - name: Camera mount
+    job: Powers the camera from XRP
+    price: 2
+    price_status: est
+    kind: part
+    store: custom
+  - id: m06-camera-mount
+    name: Camera mount
     model: Printed
-    price_usd: 2
-    status: estimate
-    store: generic
-  - name: Tag cards and ball
+    job: Holds the camera on top of the face
+    price: 2
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m06-tags
+    name: Tag cards and ball
     model: AprilTag cards, bright ball
-    price_usd: 3
-    status: estimate
-    store: generic
+    job: Things for the camera to learn
+    price: 3
+    price_status: est
+    kind: part
+    store: online
+    generic: true
 - mission: 7
   name: Zapper
   rows:
-  - name: IR blaster
+  - id: m07-ir-blaster
+    name: IR blaster
     model: Seeed Grove Infrared Emitter, 940 nm
     job: '"Hey Patch, TV off"; robot tag later'
-    price_usd: 4.3
-    status: confirmed
-    store: Seeed Studio
-    url: https://www.seeedstudio.com/Grove-Infrared-Emitter.html
-  - name: Harness lead
+    price: 4.3
+    price_status: ok
+    kind: part
+    store: seeed
+    quoted: '2026-11-24'
+    link: https://www.seeedstudio.com/Grove-Infrared-Emitter.html
+  - id: m07-lead
+    name: Harness lead
     model: Keyed lead for the blaster
-    price_usd: 2
-    status: estimate
-    store: generic
-  - name: Remote code card
+    job: Plugs the blaster into the spare-pin harness
+    price: 2
+    price_status: est
+    kind: part
+    store: custom
+  - id: m07-code-card
+    name: Remote code card
     model: Printed codes for common TVs
-    price_usd: 1
-    status: estimate
-    store: generic
+    job: Which code turns your TV off
+    price: 1
+    price_status: est
+    kind: part
+    store: print
 - mission: 8
   name: Stunts and Ring Clear
   note: The gyro (built into XRP) balances the seesaw.
   rows:
-  - name: Sumo wedge
+  - id: m08-wedge
+    name: Sumo wedge
     model: Printed, clips on the tool mount
-    price_usd: 3
-    status: estimate
-    store: generic
-  - name: Ramp and seesaw
+    job: Pushes cans out of the ring
+    price: 3
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m08-ramp
+    name: Ramp and seesaw
     model: Printed or die-cut board
-    price_usd: 6
-    status: estimate
-    store: generic
-  - name: Ring mat
+    job: The stunt course
+    price: 6
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m08-ring
+    name: Ring mat
     model: Printed, 77 cm
     job: Clear six cans against the clock
-    price_usd: 5
-    status: estimate
-    store: generic
-  - name: Bump switches
+    price: 5
+    price_status: est
+    kind: part
+    store: custom
+  - id: m08-bump
+    name: Bump switches
     model: Pair, pre-wired
-    price_usd: 5
-    status: estimate
-    store: generic
+    job: Patch feels when it hits something
+    price: 5
+    price_status: est
+    kind: part
+    store: online
 - mission: 9
   name: Laser Scanner
-  note: 'It''s a laser, not radar: an eye-safe infrared time-of-flight sensor (a one-point lidar). The servo sweeps
-    it and the screen draws the result radar-style.'
+  note: >-
+    It's a laser, not radar: an eye-safe infrared time-of-flight sensor (a one-point lidar). The servo sweeps it and
+    the screen draws the result radar-style.
   rows:
-  - name: Laser distance sensor
+  - id: m09-laser
+    name: Laser distance sensor
     model: Adafruit VL53L1X, STEMMA QT, 4 m
     job: Swept by a servo; drawn as a radar-style screen
-    price_usd: 14.95
-    status: confirmed
-    store: Adafruit
-    url: https://www.adafruit.com/product/3967
+    price: 14.95
+    price_status: ok
+    kind: part
+    store: adafruit
+    quoted: '2026-11-24'
     note: Goes on Qwiic 1 (address 0x29)
-  - name: Qwiic cable
+    link: https://www.adafruit.com/product/3967
+  - id: m09-qwiic-cable
+    name: Qwiic cable
     model: 100 mm
-    price_usd: 0.95
-    status: estimate
-    store: generic
-  - name: Sweep servo
+    job: Connects the laser sensor
+    price: 0.95
+    price_status: est
+    kind: part
+    store: online
+    generic: true
+  - id: m09-servo
+    name: Sweep servo
     model: DFRobot 9 g micro servo
-    price_usd: 3.5
-    status: confirmed
-    store: DFRobot
-    url: https://www.dfrobot.com/product-255.html
-  - name: Scanner mount
+    job: Sweeps the laser across the room
+    price: 3.5
+    price_status: ok
+    kind: part
+    store: dfrobot
+    quoted: '2026-11-24'
+    link: https://www.dfrobot.com/product-255.html
+  - id: m09-mount
+    name: Scanner mount
     model: Printed
-    price_usd: 2
-    status: estimate
-    store: generic
+    job: Holds the laser on the servo
+    price: 2
+    price_status: est
+    kind: part
+    store: print3d
 - mission: 10
   name: Mission Control
   rows:
-  - name: Temperature and humidity
+  - id: m10-aht20
+    name: Temperature and humidity sensor
     model: Adafruit AHT20, STEMMA QT
     job: Room weather for the dashboard
-    price_usd: 4.5
-    status: estimate
-    store: Adafruit
+    price: 4.5
+    price_status: est
+    kind: part
+    store: adafruit
     note: Price to confirm
-  - name: Light sensor
+  - id: m10-light
+    name: Light sensor
     model: Adafruit VEML7700, STEMMA QT
     job: Day, night and lights-out
-    price_usd: 4.95
-    status: estimate
-    store: Adafruit
+    price: 4.95
+    price_status: est
+    kind: part
+    store: adafruit
     note: Price to confirm
-  - name: Qwiic cables
+  - id: m10-qwiic-cables
+    name: Qwiic cables
     model: 2× 100 mm
-    price_usd: 1.9
-    status: estimate
-    store: generic
+    job: Connect the two sensors
+    price: 1.9
+    price_status: est
+    kind: part
+    store: online
+    generic: true
 - mission: 11
   name: Navigator
   rows:
-  - name: Home garage
+  - id: m11-garage
+    name: Home garage
     model: Printed garage with a camera tag
     job: '"Go home" from anywhere in the room'
-    price_usd: 6
-    status: estimate
-    store: generic
-  - name: Room tags
+    price: 6
+    price_status: est
+    kind: part
+    store: print3d
+  - id: m11-room-tags
+    name: Room tags
     model: AprilTag cards for doors and furniture
     job: Landmarks for the camera
-    price_usd: 3
-    status: estimate
-    store: generic
-  - name: Floor markers
+    price: 3
+    price_status: est
+    kind: part
+    store: print
+  - id: m11-floor-markers
+    name: Floor markers
     model: Stickers
-    price_usd: 1
-    status: estimate
-    store: generic
+    job: Extra landmarks on the floor
+    price: 1
+    price_status: est
+    kind: part
+    store: online
+    generic: true
 - mission: 12
   name: Olympics and Inventor
   rows:
-  - name: Mystery sensor
+  - id: m12-mystery
+    name: Mystery sensor
     model: Pick one of three Qwiic sensors (e.g. gesture, soil, magnet)
     job: The first skill the kid designs alone
-    price_usd: 12
-    status: estimate
-    store: SparkFun
-  - name: Challenge deck and medal
+    price: 12
+    price_status: est
+    kind: part
+    store: sparkfun
+  - id: m12-deck
+    name: Challenge deck and medal
     model: Printed
     job: The Patch Olympics capstone
-    price_usd: 5
-    status: estimate
-    store: generic
+    price: 5
+    price_status: est
+    kind: part
+    store: print
