@@ -18,3 +18,4 @@ rules:
   feature_kinds: [firmware, design, lesson]
   feature_paths: built
   quoted_for: [ok, test]
+  no_markup: [name, page, guide, code]

@@ -664,7 +664,7 @@ def test_every_page_carries_the_review_loader_that_stays_off_for_visitors(tmp_pa
         assert tag.index("return;") < tag.index("createElement")
         cfg = _json.loads(re.search(r"var c=(\{.*?\}),s=", tag)[1])
         assert cfg["src"] == "https://opencrates.org/review.js"
-        assert cfg["repo"] == build_site.REVIEW_REPO and cfg["repo"].startswith("opencrates/")
+        assert cfg["repo"] == "opencrates/patch"
         rel = f.relative_to(tmp_path).as_posix()
         source = cfg["kit"].split(";")[0].split(",")[0].split(" and ")[0]
         assert (build_site.ROOT / source).exists(), (rel, source)
@@ -787,3 +787,35 @@ def test_each_boxs_prep_counts_the_orders_its_parts_list_really_needs():
         said = re.search(r"Place (\d+) orders?", m["prep"]["what"])
         assert (int(said[1]) if said else 0) == orders, (n, orders, m["prep"]["what"])
         assert ("hardware" in stores) == ("hardware-store trip" in m["prep"]["what"]), n
+
+
+def test_a_rebuild_over_the_card_the_ci_wrote_still_works(tmp_path):
+    """CI writes crate.json into the built site; a second build into the same folder must not call it a stray file."""
+    build_site.build(tmp_path)
+    (tmp_path / "crate.json").write_text("{}")
+    build_site.build(tmp_path)
+    assert (tmp_path / "index.html").exists()
+
+
+def test_a_mission_code_is_plain_words(kit):
+    edit_yaml(sorted((kit / "kit/missions").glob("01-*.yaml"))[0], lambda d: d.update(code="<b>Blocks</b>"))
+    assert_error(kit, r"has markup \('<b>Blocks</b>'\)")
+
+
+def test_a_kit_the_review_loader_cant_read_leaves_the_old_site_alone(tmp_path, monkeypatch):
+    """The loader needs `repo` in kit/crate.yaml; if that's wrong the build stops before it deletes the published site."""
+    build_site.build(tmp_path)
+    before = (tmp_path / "index.html").read_text()
+
+    def broken(root):
+        raise ValueError("kit/crate.yaml needs repo: owner/name")
+    monkeypatch.setattr(build_site, "_load_kit", broken)
+    with pytest.raises(ValueError, match="repo"):
+        build_site.build(tmp_path)
+    assert (tmp_path / "index.html").read_text() == before
+
+
+def test_a_missing_fine_print_stops_the_build(monkeypatch):
+    monkeypatch.setattr(build_site, "_disclaimer_html", lambda root: "")
+    with pytest.raises(FileNotFoundError, match="disclaimer.yaml"):
+        build_site.disclaimer_html()
