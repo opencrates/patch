@@ -27,6 +27,11 @@ p{margin:0}
 .kicker{font:700 13px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .hero{background:var(--night);color:#E4F2F5;padding:clamp(40px,7vw,88px) 0 clamp(32px,5vw,56px)}
 .hero .kicker{color:var(--glow)}.hero .lede{color:#B4D3DB;margin-top:16px}.hero a{color:var(--glow)}
+.cta-btn{display:inline-block;padding:13px 24px;border-radius:999px;background:var(--glow);color:var(--night);font-weight:800;font-size:18px;text-decoration:none;border:2px solid var(--glow)}
+.hero a.cta-btn,.cta-band a.cta-btn{color:var(--night)}.cta-btn:hover{filter:brightness(1.1)}
+.cta-row{margin:22px 0 0}
+.cta-note{margin-left:12px;font-size:15px;color:#D0DDE3}
+@media print{.cta-row,.cta-band{display:none}}
 .status{margin-top:22px;background:#123642;border-left:4px solid #FFC857;border-radius:8px;padding:12px 16px;color:#D3E8EC;max-width:70ch}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px;align-content:start}
@@ -69,6 +74,7 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
     <h1>Build a robot. Teach it a new skill every month.</h1>
     <p class="lede">Patch is a small wheeled robot you build in the first box, then upgrade for a whole year: a claw, a voice, a camera, a laser scanner, and a way to find its way home. Same robot, a new power every month.</p>
     <p class="status"><b>Still being designed.</b> <!--STATUS--></p>
+    <p class="cta-row"><a class="cta-btn" href="https://opencrates.org/updates/">Tell us what you'd build</a> <span class="cta-note">Under 13? Ask a grown-up to fill it in.</span></p>
   </div>
 </header>
 

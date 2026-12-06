@@ -27,6 +27,12 @@ p{margin:0}
 .kicker{font-weight:800;color:var(--accent)}
 .hero{background:var(--night);color:#E4F2F5;padding:clamp(36px,6vw,72px) 0 clamp(28px,4vw,48px)}
 .hero .lede{color:#B4D3DB}.hero .kicker{color:var(--glow)}.hero a{color:var(--glow)}
+.cta-btn{display:inline-block;padding:13px 24px;border-radius:999px;background:var(--glow);color:var(--night);font-weight:800;font-size:18px;text-decoration:none;border:2px solid var(--glow)}
+.hero a.cta-btn,.cta-band a.cta-btn{color:var(--night)}.cta-btn:hover{filter:brightness(1.1)}
+.cta-row{margin:22px 0 0}
+@media print{.cta-row,.cta-band{display:none}}
+.cta-band{background:var(--night);color:#fff;padding:clamp(32px,5vw,56px) 0;text-align:center}
+.cta-band h2{color:#fff}.cta-band p{margin:10px auto 22px;max-width:46ch;color:#D8E2EE}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
 .who{border-radius:16px;padding:20px;display:grid;gap:10px;align-content:start}
 .who.you{background:#123642;border:1px solid #28556A}.who.kid{background:#173A2A;border:1px solid #2C5E45}
@@ -126,6 +132,7 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
     <h1>Run your own Patch crate</h1>
     <p class="lede" style="margin-top:14px">Patch is a year of robot missions for kids 10 and up (the target age; not yet tried with kids), one box a month. Every box teaches the same robot a new skill, so it stays on the desk instead of ending up in a basket. There's no company behind it: you put each box together, and your kid builds what's inside. This page has the plan, box by box.</p>
     <p class="status"><b>Where it stands:</b> <!--STATUS--></p>
+    <p class="cta-row"><a class="cta-btn" href="https://opencrates.org/updates/">Tell us what you'd build</a></p>
     <div class="two">
       <div class="who you">
         <span class="tag">You make the crate</span>
@@ -191,6 +198,14 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
   </div>
 </section>
 
+<section class="cta-band" aria-labelledby="cta1">
+  <div class="wrap">
+    <h2 id="cta1">Would you build Patch?</h2>
+    <p>Tell us, and we'll keep you posted as it comes together. It takes a minute, and you don't need an account.</p>
+    <a class="cta-btn" href="https://opencrates.org/updates/">Tell us what you'd build</a>
+  </div>
+</section>
+
 <section class="band" id="save">
   <div class="wrap">
     <div class="head">
@@ -228,6 +243,14 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
     <details><summary>Safety and privacy</summary>
       <p>Small parts: keep them away from little siblings. Everything is low-voltage and nothing is soldered. The camera and voice module do their work on the robot, offline. Wi-Fi is only for Mission 10's dashboard, and nothing is recorded or uploaded. Ghost races use shared race codes, not accounts.</p>
     </details>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="cta2">
+  <div class="wrap">
+    <h2 id="cta2">Get updates when Patch moves</h2>
+    <p>Leave an email if you like, and tell us what you'd build. Updates only, never shared.</p>
+    <a class="cta-btn" href="https://opencrates.org/updates/">Get updates</a>
   </div>
 </section>
 
