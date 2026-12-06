@@ -73,7 +73,7 @@ def status_line(features, missions) -> str:
     guides = sum(bool((m.get("guide") or {}).get("steps")) for m in missions)
     if not built and not guides:
         return ("Nobody has built Patch yet. All 12 boxes have parts lists, but the robot's software, the printed-part "
-                "designs and the mission books are still to be written, so don't order parts yet.")
+                "designs and the mission books are still under development, so don't order parts yet.")
     return (f"{built} of {len(features)} software features are written, and {guides} of {len(missions)} boxes have a "
             "build guide. The rest are still being designed.")
 

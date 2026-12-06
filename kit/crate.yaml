@@ -7,7 +7,9 @@ pitch: >-
   One robot that gets a new part and a new skill every month: a claw, a voice, a camera, a laser scanner, and a
   way home.
 ages: 10+
-status: idea
+site: https://opencrates.org/patch/
+status: in-design
+status_line: 'Early idea: parts researched, not built yet'
 maintainer: brookr
 accent: '#1F6F8B'
 facts: [built on SparkFun's XRP]
