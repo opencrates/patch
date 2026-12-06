@@ -264,6 +264,12 @@ def order_table(rows, stores) -> str:
     return f'<div class="order"><table><tbody>{"".join(out)}</tbody></table></div>'
 
 
+def disclaimer_html() -> str:
+    """The fine print beside the shopping lists, from kit/disclaimer.yaml (the one place its words live)."""
+    d = yaml.safe_load((KIT / "disclaimer.yaml").read_text())
+    return f'<p class="fine">{e(d["text"].format(age=d["age"]))}</p>'
+
+
 def crate_page(parts_doc, features, missions, books: set[int] | None = None) -> str:
     """The grown-up's guide to running Patch at home: the year, the monthly rhythm, each box as one order per store
     with how early to order, the cost trade-offs, and how to help. Every number comes from parts.yaml."""
@@ -353,7 +359,7 @@ def crate_page(parts_doc, features, missions, books: set[int] | None = None) -> 
                  if books else "No box has a build guide or mission book yet.")
 
     tpl = (ROOT / "site/templates/crate.html").read_text()
-    for k, v in {"STATUS": e(status_line(features, missions)), "YEAR": crates, "TILES": tiles, "BOXES": "".join(cards),
+    for k, v in {"STATUS": e(status_line(features, missions)), "YEAR": crates, "TILES": tiles, "BOXES": "".join(cards), "DISCLAIMER": disclaimer_html(),
                  "SAVE": save_html, "TESTS": tests or "<li>None right now.</li>", "PLANNED": planned or "<li>None right now.</li>",
                  "PRINTED": printed_html or "<li>None right now.</li>", "BOOKS": e(books_txt)}.items():
         tpl = tpl.replace(f"<!--{k}-->", v)
