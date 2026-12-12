@@ -5,124 +5,97 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patch: a robot that learns a new skill every month</title>
 <meta name="description" content="Patch is an Open Crate: one small robot a kid builds, then teaches a new skill every month for a year.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* VOICE: talks to the kid first, then the grown-up; excited about the robot, honest that it's still being designed.
-   LAYOUT: one column. Hero, how it works, the 12 missions grouped by rank, what it remembers, then grown-ups. */
-:root{color-scheme:light;--bg:#F3F8F9;--card:#fff;--ink:#0E2530;--muted:#4A6370;--line:#D2E2E6;--accent:#1F6F8B;--warn:#8A5A0B;--soft:#E8F2F4;--night:#0C2430;--glow:#6FD3E8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0C1D24;--card:#11303B;--ink:#E4F2F5;--muted:#9DBAC3;--line:#22424D;--soft:#163843;--accent:#6FD3E8;--warn:#F2B84B;--night:#071419}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0C1D24;--card:#11303B;--ink:#E4F2F5;--muted:#9DBAC3;--line:#22424D;--soft:#163843;--accent:#6FD3E8;--warn:#F2B84B;--night:#071419}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--accent)}
-h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,6vw,56px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:21px}
-p{margin:0}
-.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
-.band{padding:clamp(32px,5vw,64px) 0}.band.alt{background:var(--card);border-block:1px solid var(--line)}
-.head{display:grid;gap:12px;margin-bottom:24px}
-.lede{font-size:19px;color:var(--muted);max-width:62ch}
-.kicker{font:700 13px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.hero{background:var(--night);color:#E4F2F5;padding:clamp(40px,7vw,88px) 0 clamp(32px,5vw,56px)}
-.hero .kicker{color:var(--glow)}.hero .lede{color:#B4D3DB;margin-top:16px}.hero a{color:var(--glow)}
-.cta-btn{display:inline-block;padding:13px 24px;border-radius:999px;background:var(--glow);color:var(--night);font-weight:800;font-size:18px;text-decoration:none;border:2px solid var(--glow)}
-.hero a.cta-btn,.cta-band a.cta-btn{color:var(--night)}.cta-btn:hover{filter:brightness(1.1)}
-.cta-row{margin:22px 0 0}
-.cta-note{margin-left:12px;font-size:15px;color:#D0DDE3}
-@media print{.cta-row,.cta-band{display:none}}
-.status{margin-top:22px;background:#123642;border-left:4px solid #FFC857;border-radius:8px;padding:12px 16px;color:#D3E8EC;max-width:70ch}
+   LAYOUT: one column. Hero, how it works, the 12 missions grouped by rank, what it remembers, then grown-ups.
+   LOOK: the Open Crates design system in Patch's colors (design/theme.json); tokens only, no raw colors or sizes. */
+body{overflow-x:clip}
+*{min-width:0}
+.head{display:grid;gap:var(--oc-space-3);margin-bottom:var(--oc-space-6)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:var(--oc-space-3)}
+.hero{padding:clamp(40px,7vw,88px) 0 clamp(32px,5vw,56px)}
+.hero .oc-lede{margin-top:var(--oc-space-4)}
+.cta-row{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:var(--oc-space-3);align-items:center}
+.cta-note{font-size:var(--oc-text-base-sm);color:var(--oc-on-night-muted)}
+.status{margin-top:22px;max-width:70ch;border-left-color:var(--pt-spark)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px;align-content:start}
-.band.alt .card{background:var(--bg)}
-.card .n{font:700 14px "JetBrains Mono",monospace;color:var(--accent)}
-.rank{margin-top:34px}.rank-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
-.rank-head .rank-badge{color:#fff;border-radius:999px;padding:4px 12px;font:700 14px "Chakra Petch",sans-serif}
-.rank-head span{color:var(--muted)}
-.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;align-items:start;list-style:none;margin:0;padding:0}
-.mission{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px;align-content:start;border-top:6px solid var(--rank)}
-.mission .num{font:700 13px "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.mission .learns{font-weight:800}.mission .build{color:var(--muted);font-size:15px}
-.mission ul{margin:0;padding-left:18px;font-size:15px}
-.mission .challenge{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
-.mission{scroll-margin-top:16px}.mission:target{outline:3px solid var(--accent);outline-offset:2px}
-.more{border-top:1px dashed var(--line);padding-top:6px}.more>*+*{margin-top:8px}
-.more>summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--accent);min-height:32px;display:flex;align-items:center;justify-content:space-between;list-style:none}
-.more>summary::-webkit-details-marker{display:none}.more>summary::after{content:"+";font:700 20px "JetBrains Mono",monospace}.more[open]>summary::after{content:"–"}
-.prep-note{font-size:14px;color:var(--muted)}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.jump{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 8px;padding:0}
-.jump a{display:flex;gap:8px;align-items:center;height:100%;padding:8px 10px;border:1px solid var(--line);border-left:5px solid var(--rank);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;line-height:1.2}
-.jump a:hover{border-color:var(--accent);border-left-color:var(--rank)}@media (max-width:860px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:460px){.jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.jump b{font:700 13px "JetBrains Mono",monospace;color:var(--muted)}
-.chip{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .steps.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
-.list{margin:0;padding-left:20px;display:grid;gap:8px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-.tile{background:var(--soft);border-radius:12px;padding:14px 16px;display:grid;gap:2px}
-.tile b{font:700 28px/1.1 "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tile span{font-size:14px;color:var(--muted)}
-footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}footer p+p{margin-top:8px}
+.steps .n{font:var(--oc-weight-bold) var(--oc-text-md) var(--oc-font-mono);color:var(--oc-accent-ink)}
+.rank{margin-top:34px}
+.rank-head{display:flex;gap:var(--oc-space-3);align-items:baseline;flex-wrap:wrap;margin-bottom:var(--oc-space-3)}
+.rank-head .rank-badge{color:var(--oc-unit-text);border-radius:var(--oc-radius-pill);padding:var(--oc-space-1) var(--oc-space-3);font:var(--oc-weight-bold) var(--oc-text-md) var(--oc-font-display)}
+.rank-head span{color:var(--oc-ink-muted)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;align-items:start;list-style:none;margin:0;padding:0}
+.mission .num{font:var(--oc-weight-bold) var(--oc-text-sm) var(--oc-font-mono);color:var(--oc-ink-muted);letter-spacing:.08em;text-transform:uppercase}
+.mission .learns{font-weight:var(--oc-weight-heavy)}
+.mission .build{color:var(--oc-ink-muted);font-size:var(--oc-text-base-sm)}
+.mission ul{margin:0;padding-left:18px;font-size:var(--oc-text-base-sm)}
+.mission .challenge{background:var(--oc-sunken);border-radius:10px;padding:var(--oc-space-2) var(--oc-space-3);font-size:var(--oc-text-base-sm)}
+.mission{scroll-margin-top:var(--oc-space-4)}
+.mission:target{outline:var(--oc-focus-width) solid var(--oc-focus);outline-offset:2px}
+.prep-note{font-size:var(--oc-text-md);color:var(--oc-ink-muted)}
+.oc-jump{margin-bottom:var(--oc-space-2)}
+.list{margin:0;padding-left:var(--oc-space-5);display:grid;gap:var(--oc-space-2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--oc-space-3)}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="topline"><p class="kicker">Patch · an Open Crate</p><!--THEME--></div>
+<header class="hero oc-night">
+  <div class="oc-wrap">
+    <div class="topline"><p class="oc-eyebrow">Patch · an Open Crate</p><!--THEME--></div>
     <h1>Build a robot. Teach it a new skill every month.</h1>
-    <p class="lede">Patch is a small wheeled robot you build in the first box, then upgrade for a whole year: a claw, a voice, a camera, a laser scanner, and a way to find its way home. Same robot, a new power every month.</p>
-    <p class="status"><b>Still being designed.</b> <!--STATUS--></p>
-    <p class="cta-row"><a class="cta-btn" href="https://opencrates.org/updates/">Tell us what you'd build</a> <span class="cta-note">Under 13? Ask a grown-up to fill it in.</span></p>
+    <p class="oc-lede">Patch is a small wheeled robot you build in the first box, then upgrade for a whole year: a claw, a voice, a camera, a laser scanner, and a way to find its way home. Same robot, a new power every month.</p>
+    <p class="status oc-panel oc-panel--rule"><b>Still being designed.</b> <!--STATUS--></p>
+    <p class="cta-row"><a class="oc-btn oc-btn--glow" href="https://opencrates.org/updates/">Tell us what you'd build</a> <span class="cta-note">Under 13? Ask a grown-up to fill it in.</span></p>
   </div>
 </header>
 
-<section class="band">
-  <div class="wrap">
+<section class="oc-band">
+  <div class="oc-wrap">
     <div class="head"><h2>How it works</h2></div>
     <div class="steps">
-      <div class="card"><span class="n">1 · Open the box</span><h3>A new part every month</h3><p>Each box is one mission, with a new part for Patch and a mission book.</p></div>
-      <div class="card"><span class="n">2 · Build it</span><h3>About an hour, no soldering</h3><p>Everything snaps, screws or plugs together.</p></div>
-      <div class="card"><span class="n">3 · Teach it</span><h3>Blocks, then real Python</h3><p>Teach Patch its new skill in a web browser. Start with blocks and end up writing real Python.</p></div>
-      <div class="card"><span class="n">4 · Play</span><h3>A challenge card a week</h3><p>Four 15-minute challenges between boxes, so Patch never just sits there.</p></div>
+      <div class="oc-card"><span class="n">1 · Open the box</span><h3>A new part every month</h3><p>Each box is one mission, with a new part for Patch and a mission book.</p></div>
+      <div class="oc-card"><span class="n">2 · Build it</span><h3>About an hour, no soldering</h3><p>Everything snaps, screws or plugs together.</p></div>
+      <div class="oc-card"><span class="n">3 · Teach it</span><h3>Blocks, then real Python</h3><p>Teach Patch its new skill in a web browser. Start with blocks and end up writing real Python.</p></div>
+      <div class="oc-card"><span class="n">4 · Play</span><h3>A challenge card a week</h3><p>Four 15-minute challenges between boxes, so Patch never just sits there.</p></div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="missions">
-  <div class="wrap">
-    <div class="head"><h2>12 missions. Four ranks.</h2><p class="lede">Every three missions you rank up: Rookie, Builder, Pilot, Legend. Jump to any mission, then open its card for the build, what's in the box and its challenge.</p></div>
-    <ol class="jump" aria-label="Jump to a mission"><!--JUMP--></ol>
+<section class="oc-band oc-band--alt" id="missions">
+  <div class="oc-wrap">
+    <div class="head"><h2>12 missions. Four ranks.</h2><p class="oc-lede">Every three missions you rank up: Rookie, Builder, Pilot, Legend. Jump to any mission, then open its card for the build, what's in the box and its challenge.</p></div>
+    <ol class="oc-jump" aria-label="Jump to a mission"><!--JUMP--></ol>
     <!--RANKS-->
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <div class="head"><h2>It will remember you</h2><p class="lede">Patch will keep its name, its birthday, its skills and its records all year in a brain file on the robot. Plug in a new part and it will notice: "I can SEE!"</p></div>
+<section class="oc-band">
+  <div class="oc-wrap">
+    <div class="head"><h2>It will remember you</h2><p class="oc-lede">Patch will keep its name, its birthday, its skills and its records all year in a brain file on the robot. Plug in a new part and it will notice: "I can SEE!"</p></div>
   </div>
 </section>
 
-<section class="band alt" id="grown-ups">
-  <div class="wrap">
-    <div class="head"><h2>For grown-ups</h2><p class="lede">Nothing is sold here. You make the crate: order each box's parts from the list, print its book, pack the box. Your kid builds what's in it. The <a href="crate.html">crate guide</a> has every box as one order per store.</p></div>
+<section class="oc-band oc-band--alt" id="grown-ups">
+  <div class="oc-wrap">
+    <div class="head"><h2>For grown-ups</h2><p class="oc-lede">Nothing is sold here. You make the crate: order each box's parts from the list, print its book, pack the box. Your kid builds what's in it. The <a href="crate.html">crate guide</a> has every box as one order per store.</p></div>
     <div class="tiles">
-      <div class="tile"><b><!--YEAR--></b><span>in parts for the year, before shipping</span></div>
-      <div class="tile"><b><!--BOX1--></b><span>Box 1, the robot itself</span></div>
-      <div class="tile"><b><!--TYPICAL--></b><span>a typical box after that</span></div>
+      <div class="oc-stat"><b><!--YEAR--></b><span>in parts for the year, before shipping</span></div>
+      <div class="oc-stat"><b><!--BOX1--></b><span>Box 1, the robot itself</span></div>
+      <div class="oc-stat"><b><!--TYPICAL--></b><span>a typical box after that</span></div>
     </div>
     <div class="steps wide" style="margin-top:18px">
-      <div class="card"><h3>What you need at home</h3><ul class="list"><li>A Windows PC, Mac or Chromebook with Chrome or Edge. iPads don't work, and school-managed Chromebooks may block USB and Bluetooth.</li><li>A 3D printer, or a friend or library with one, for the printed mounts.</li></ul></div>
-      <div class="card"><h3>Built on XRP</h3><p>Patch is built on <a href="https://www.sparkfun.com/experiential-robotics-platform-xrp-kit.html">XRP</a>, the open-source classroom robot from SparkFun and WPI: motors that count their own turns, a gyro, plug-in sensor ports, Wi-Fi and Bluetooth. Kids code it in a browser, so there's no app that can disappear.</p></div>
-      <div class="card"><h3>Safe and private</h3><p>Low-voltage, rechargeable AAs, no lithium cells, nothing soldered. Small parts: keep them from little siblings. The camera and voice work on the robot, offline, and nothing is recorded or uploaded.</p></div>
-      <div class="card"><h3>Help design it</h3><p>Patch is open source on <a href="https://github.com/opencrates/patch">GitHub</a>. Its software, printed parts and mission books are still under development, and the first family to build a box helps write them.</p></div>
+      <div class="oc-card"><h3>What you need at home</h3><ul class="list"><li>A Windows PC, Mac or Chromebook with Chrome or Edge. iPads don't work, and school-managed Chromebooks may block USB and Bluetooth.</li><li>A 3D printer, or a friend or library with one, for the printed mounts.</li></ul></div>
+      <div class="oc-card"><h3>Built on XRP</h3><p>Patch is built on <a href="https://www.sparkfun.com/experiential-robotics-platform-xrp-kit.html">XRP</a>, the open-source classroom robot from SparkFun and WPI: motors that count their own turns, a gyro, plug-in sensor ports, Wi-Fi and Bluetooth. Kids code it in a browser, so there's no app that can disappear.</p></div>
+      <div class="oc-card"><h3>Safe and private</h3><p>Low-voltage, rechargeable AAs, no lithium cells, nothing soldered. Small parts: keep them from little siblings. The camera and voice work on the robot, offline, and nothing is recorded or uploaded.</p></div>
+      <div class="oc-card"><h3>Help design it</h3><p>Patch is open source on <a href="https://github.com/opencrates/patch">GitHub</a>. Its software, printed parts and mission books are still under development, and the first family to build a box helps write them.</p></div>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap"><p><b>Patch is an <a href="https://opencrates.org/">Open Crate</a>:</b> open-source build crates for kids. You make the crate; your kid builds what's in it.</p><p>Patch is a family project, not a product: nothing here is for sale. Ages 10 and up is the target, not yet tried with kids. Patch isn't affiliated with SparkFun or WPI.</p><p><a href="https://opencrates.org/updates/">Get updates, or tell us what you'd build</a></p></div>
+<footer class="oc-footer">
+  <div class="oc-wrap"><p><b>Patch is an <a href="https://opencrates.org/">Open Crate</a>:</b> open-source build crates for kids. You make the crate; your kid builds what's in it.</p><p>Patch is a family project, not a product: nothing here is for sale. Ages 10 and up is the target, not yet tried with kids. Patch isn't affiliated with SparkFun or WPI.</p><p><a href="https://opencrates.org/updates/">Get updates, or tell us what you'd build</a></p></div>
 </footer>
 <script>/* a jump to a mission (the list above the cards, or a link to #mission-3) opens its card */
 (function(){function open(){var m=/^#mission-\d+$/.test(location.hash)&&document.querySelector(location.hash);var d=m&&m.querySelector("details");if(d)d.open=true}addEventListener("hashchange",open);document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#mission-"]');if(a)setTimeout(open)});open()})()</script>

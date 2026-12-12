@@ -42,6 +42,7 @@ same layout as [Skywave](https://github.com/opencrates/skywave), the first Open 
 | Mission copy, box contents, weekly challenges, guide steps | `kit/missions/NN-*.yaml` | kid page, crate guide, guide pages |
 | The four ranks and their colors | `kit/ranks.yaml` | kid page, crate guide |
 | Bench tests (none yet) | `bench/` | named by guide steps' `bench:` field |
+| The pages' colors | `design/theme.json` (on the [Open Crates design system](https://github.com/opencrates/format/blob/main/DESIGN.md)) | every page, the reference page at `design/`; see `design/README.md` |
 
 `tools/check.py` runs the shared Open Crate check; its rules live in the [Open Crate format](https://github.com/opencrates/format) (its SPEC.md), and `kit/crate.yaml` sets this crate's own options. It fails if any of these drift apart:
 

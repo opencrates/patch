@@ -25,7 +25,8 @@ from opencrate.review import review_source as _review_source
 from opencrate.review import with_review_loader as _with_review_loader
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from theme import with_theme  # noqa: E402  (light/dark on every page; see tools/theme.py)
+from theme import THEME, with_theme  # noqa: E402  (the design system on every page; see tools/theme.py)
+from opencrate import design  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT, DIST = ROOT / "kit", ROOT / "site" / "dist"
@@ -83,18 +84,18 @@ def status_line(features, missions) -> str:
 def mission_card(m, rank) -> str:
     items = "".join(f"<li>{e(x)}</li>" for x in m["page"]["box_items"])
     # short by default: the name and what Patch learns; the build, the box and the challenge open on demand
-    return (f'<li class="mission" id="mission-{m["mission"]}" style="--rank:{e(rank["color"])}"><span class="num">Mission {m["mission"]}</span>'
+    return (f'<li class="mission oc-card oc-card--top" id="mission-{m["mission"]}" style="--c:{e(rank["color"])}"><span class="num">Mission {m["mission"]}</span>'
             f'<h3>{e(m["name"])}</h3><p class="learns">Patch learns to {e(m["page"]["learns"])}</p>'
-            f'<details class="more"><summary>Build, box and challenge</summary>'
+            f'<details class="more oc-more"><summary>Build, box and challenge</summary>'
             f'<p class="build">{e(m["page"]["build"])}</p><ul>{items}</ul>'
             f'<p class="challenge"><b>Challenge:</b> {e(m["page"]["challenges"])}</p>'
-            f'<p><span class="chip">Code: {e(m["code"])}</span></p>'
+            f'<p><span class="oc-chip">Code: {e(m["code"])}</span></p>'
             f'<p class="prep-note">Your grown-up\'s prep for this box: {e(prep_time(m))}.</p></details></li>')
 
 
 def jump_list(missions, rank_list) -> str:
     """Every mission as one small link, so a reader can go straight to the one they want."""
-    return "".join(f'<li><a href="#mission-{m["mission"]}" style="--rank:{e(rank_of(m["mission"], rank_list)["color"])}">'
+    return "".join(f'<li><a href="#mission-{m["mission"]}" style="--c:{e(rank_of(m["mission"], rank_list)["color"])}">'
                    f'<b>{m["mission"]}</b>{e(m["name"])}</a></li>' for m in missions)
 
 
@@ -121,36 +122,13 @@ def kid_page(missions, parts_doc=None, features=None, rank_list=None) -> str:
 
 # ---------- the build guide (a mission gets a page once its guide has steps) ----------
 
-CSS = """
-:root{color-scheme:light;--bg:#F3F8F9;--card:#fff;--ink:#0E2530;--muted:#4A6370;--line:#D2E2E6;--accent:#1F6F8B;--accent-bg:#1F6F8B;--ok:#17754A;--warn:#8A5A0B;--soft:#E8F2F4}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0C1D24;--card:#11303B;--ink:#E4F2F5;--muted:#9DBAC3;--line:#22424D;--soft:#163843;--accent:#6FD3E8;--ok:#4FD39A;--warn:#F2B84B}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0C1D24;--card:#11303B;--ink:#E4F2F5;--muted:#9DBAC3;--line:#22424D;--soft:#163843;--accent:#6FD3E8;--ok:#4FD39A;--warn:#F2B84B}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:32px 16px 64px}a{color:var(--accent)}
-h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.15;margin:0}h1{font-size:40px}h2{font-size:28px;margin-top:40px}h3{font-size:21px}
-.eyebrow{font:700 13px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.lede{color:var(--muted);font-size:19px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
-.missions{display:grid;gap:10px;padding:0;list-style:none}.missions li{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.badge{display:inline-block;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.04em;border-radius:999px;padding:5px 9px;border:1px solid currentColor;white-space:nowrap}
-.b-ok{color:var(--ok)}.b-warn{color:var(--warn)}.b-muted{color:var(--muted)}
-  .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font:700 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
-td.num{text-align:right;white-space:nowrap}.step{display:grid;grid-template-columns:48px 1fr;gap:14px}
-.num-circle{width:40px;height:40px;border-radius:50%;background:var(--accent-bg);color:#fff;display:grid;place-items:center;font:700 18px "Chakra Petch",sans-serif}
-.meta{color:var(--muted);font-size:14px;margin:2px 0 8px}.check{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.badges .badge{white-space:normal;line-height:1.35;text-align:left}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{background:var(--soft);border-radius:8px;padding:2px 8px;font-size:14px}
-.feedback{font-size:14px}.photo{border:2px dashed var(--line);border-radius:10px;padding:18px;color:var(--muted);text-align:center;font-size:14px;margin:10px 0}
-@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#333;--line:#999;--soft:#eee;--accent:#000}.feedback,.nav,.photo,.noprint,.badges{display:none!important}.card{break-inside:avoid;border-color:#999}body{background:#fff;color:#000;font-size:11pt}.wrap{max-width:none;padding:0}a{color:#000;text-decoration:none}h2{break-after:avoid}}
-"""
 
 
 def page(title: str, body: str, depth: int = 1) -> str:
+    """A build-guide page: the shared build-guide pattern from the design system (tools/theme.py)."""
     up = "../" * depth
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>{CSS}</style></head><body><div class="wrap"><p class="nav"><span><a href="{up}">Patch</a> · <a href="{up}crate.html">Crate guide</a> · <a href="{up}guide/">Build guide</a></span><!--THEME--></p>{body}</div></body></html>"""
+<title>{e(title)}</title><!--oc:pattern:build-guide--></head><body class="ocp-build"><div class="wrap"><p class="nav"><span><a href="{up}">Patch</a> · <a href="{up}crate.html">Crate guide</a> · <a href="{up}guide/">Build guide</a></span><!--THEME--></p>{body}</div></body></html>"""
 
 
 def issue_link(step_id: str, title: str, version: str, worked: bool) -> str:
@@ -165,11 +143,11 @@ def guide_index(missions, version) -> str:
     for m in missions:
         g = m.get("guide", {})
         st = g.get("status", "not-written")
-        badge = {"ready": '<span class="badge b-ok">Family-tested</span>', "draft": '<span class="badge b-warn">Draft: help us test it</span>'}.get(st, '<span class="badge b-muted">Coming</span>')
+        badge = {"ready": '<span class="oc-tag oc-tag--ok">Family-tested</span>', "draft": '<span class="oc-tag oc-tag--warn">Draft: help us test it</span>'}.get(st, '<span class="oc-tag">Coming</span>')
         name = f'<a href="m{m["mission"]:02d}.html">Mission {m["mission"]}: {e(m["name"])}</a>' if g.get("steps") else f'Mission {m["mission"]}: {e(m["name"])}'
         rows.append(f"<li><span>{name}<br><span class='meta'>Grown-up prep {e(prep_time(m))}</span></span>{badge}</li>")
-    body = f"""<div class="top"><div><span class="eyebrow">Patch build guide · kit {e(version)}</span><h1>Build it with your kid</h1></div></div>
-<p class="lede">Every step, every part and where to buy it. Each family orders its own parts. Nobody has built Patch yet, so no box has a guide: the first family to build one writes it. Once a guide exists, the buttons under each step say whether it worked, and that's how a step earns its Family-tested badge.</p>
+    body = f"""<div class="top"><div><span class="oc-eyebrow">Patch build guide · kit {e(version)}</span><h1>Build it with your kid</h1></div></div>
+<p class="oc-lede">Every step, every part and where to buy it. Each family orders its own parts. Nobody has built Patch yet, so no box has a guide: the first family to build one writes it. Once a guide exists, the buttons under each step say whether it worked, and that's how a step earns its Family-tested badge.</p>
 <ul class="missions">{''.join(rows)}</ul>
 <p class="meta">Built from the kit's source files, so the parts lists here always match the guide steps.</p>"""
     return page("Patch build guide", body)
@@ -178,9 +156,9 @@ def guide_index(missions, version) -> str:
 def part_row(r: dict) -> str:
     price = f"${r['price']:.2f}" if r["price"] else "optional"
     if r.get("price_status") == "test":
-        price += '<br><span class="badge b-warn">fit being tested</span>'
+        price += '<br><span class="oc-tag oc-tag--warn">fit being tested</span>'
     elif r.get("price_status") == "est":
-        price += '<br><span class="badge b-muted">estimate</span>'
+        price += '<br><span class="oc-tag">estimate</span>'
     buy = f'<a href="{e(r["link"])}">Buy</a>' if r.get("link") else ""
     return (f"<tr><td><b>{e(r['name'])}</b><br><span class='meta'>{e(r['model'])}</span></td>"
             f"<td>{e(r['job'])}</td><td class='num'>{price}</td><td>{buy}</td></tr>")
@@ -195,16 +173,16 @@ def mission_page(m, parts, features, version) -> str:
     g = m["guide"]
     steps = []
     for i, st in enumerate(g["steps"], 1):
-        chips = "".join(f'<span class="chip">{e(by_id[p]["name"])}</span>' for p in st.get("parts", []) if p in by_id)
+        chips = "".join(f'<span class="oc-chip">{e(by_id[p]["name"])}</span>' for p in st.get("parts", []) if p in by_id)
         badges = []
         if st.get("bench"):
-            badges.append('<span class="badge b-ok">Software bench-tested</span>')
+            badges.append('<span class="oc-tag oc-tag--ok">Software bench-tested</span>')
         if st.get("verify"):
-            badges.append(f'<span class="badge b-warn">To verify: {e(st["verify"])}</span>')
+            badges.append(f'<span class="oc-tag oc-tag--warn">To verify: {e(st["verify"])}</span>')
         coming = [features[f]["title"] for f in st.get("features", []) if features.get(f, {}).get("status") == "planned"]
         if coming:
-            badges.append(f'<span class="badge b-warn">Software coming: {e("; ".join(coming))}</span>')
-        steps.append(f"""<div class="card step" id="{st['id']}"><div class="num-circle">{i}</div><div>
+            badges.append(f'<span class="oc-tag oc-tag--warn">Software coming: {e("; ".join(coming))}</span>')
+        steps.append(f"""<div class="oc-card step" id="{st['id']}"><div class="num-circle">{i}</div><div>
 <h3>{e(st['title'])}</h3><div class="meta">{e(WHO.get(st['who'], st['who']))} · about {st['minutes']} min · step {e(st['id'])}</div>
 {f'<div class="chips">{chips}</div>' if chips else ''}<p>{e(st['text'])}</p>
 <div class="photo">Photo from the test build goes here</div>
@@ -213,13 +191,13 @@ def mission_page(m, parts, features, version) -> str:
 <p class="feedback"><a href="{e(issue_link(st['id'], st['title'], version, True))}">This step worked</a> · <a href="{e(issue_link(st['id'], st['title'], version, False))}">I got stuck</a></p>
 </div></div>""")
     mins = sum(s["minutes"] for s in g["steps"])
-    body = f"""<div class="top"><div><span class="eyebrow">Mission {n} · Code: {e(m['code'])} · kit {e(version)}</span><h1>{e(m['name'])}</h1></div>
-<span class="badge {'b-ok' if g['status'] == 'ready' else 'b-warn'}">{'Family-tested' if g['status'] == 'ready' else 'Draft: help us test it'}</span></div>
-<p class="lede">Patch learns to {e(m['page']['learns'])}</p>
-<p class="noprint"><button type="button" onclick="print()">Print this guide</button></p>
-<h2>What to buy</h2><div class="card"><div class="scroll"><table><thead><tr><th>Part</th><th>What it does</th><th>Price</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
+    body = f"""<div class="top"><div><span class="oc-eyebrow">Mission {n} · Code: {e(m['code'])} · kit {e(version)}</span><h1>{e(m['name'])}</h1></div>
+<span class="oc-tag {'oc-tag--ok' if g['status'] == 'ready' else 'oc-tag--warn'}">{'Family-tested' if g['status'] == 'ready' else 'Draft: help us test it'}</span></div>
+<p class="oc-lede">Patch learns to {e(m['page']['learns'])}</p>
+<p class="noprint"><button class="oc-btn oc-btn--sm oc-btn--secondary" type="button" onclick="print()">Print this guide</button></p>
+<h2>What to buy</h2><div class="oc-card"><div class="scroll"><table><thead><tr><th>Part</th><th>What it does</th><th>Price</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
 <p class="meta">About ${total:,.0f} in parts before shipping. Prices are US retail at quantity 1; estimates are marked. Shipping depends on your address.</p></div>
-<h2>Before build day</h2><div class="card"><p class="meta"><b>Grown-up prep: {e(prep_time(m))}.</b> {e(m['prep']['what'])}</p>{e(g.get('grown_up_prep', ''))}</div>
+<h2>Before build day</h2><div class="oc-card"><p class="meta"><b>Grown-up prep: {e(prep_time(m))}.</b> {e(m['prep']['what'])}</p>{e(g.get('grown_up_prep', ''))}</div>
 <h2>Build it · about {mins} minutes</h2>{''.join(steps)}"""
     return page(f"Mission {n}: {m['name']} · Patch guide", body)
 
@@ -229,7 +207,7 @@ def mission_page(m, parts, features, version) -> str:
 
 LOCAL = {"print", "print3d", "custom"}                        # nothing to order ahead
 GENERIC = {"online", "print", "print3d"}                      # stuff a family may already have, or can buy anywhere
-STATUS_TAG = {"test": '<span class="st test">fit being tested</span>', "est": '<span class="st est">estimate</span>'}
+STATUS_TAG = {"test": '<span class="oc-tag oc-tag--warn">fit being tested</span>', "est": '<span class="oc-tag">estimate</span>'}
 
 
 def first_sentence(text: str) -> str:
@@ -322,7 +300,7 @@ def crate_page(parts_doc, features, missions, books: set[int] | None = None) -> 
     crates = "".join(
         f'<a class="crate" role="listitem" href="#box-{m["mission"]}" aria-label="Box {m["mission"]}, {e(m["name"])}, {usd(cost[m["mission"]], False)}">'
         f'<i style="height:{max(10, round(cost[m["mission"]] / top * 100))}%"></i><b>{m["mission"]}</b></a>' for m, _ in boxes)
-    tiles = "".join(f'<div class="tile"><b>{b}</b><span>{t}</span></div>' for b, t in [
+    tiles = "".join(f'<div class="oc-stat"><b>{b}</b><span>{t}</span></div>' for b, t in [
         (usd(year, False), "parts for the whole year, before shipping"),
         (usd(cost[1], False), "Box 1, the robot itself"),
         (usd(typical, False), "a typical box after Box 1 (the middle of boxes 2–12)"),
@@ -354,11 +332,11 @@ def crate_page(parts_doc, features, missions, books: set[int] | None = None) -> 
         prints = (f'<a href="guide/m{n:02d}.html">Build guide</a>' if n in books
                   else "<span>Build guide and mission book: not written yet. Nobody has built this box.</span>")
         cards.append(f"""<details class="box" id="box-{n}"><summary>
-<span class="badge-n" style="background:{e(rank_of(n, ranks())["color"])}">{n}</span>
+<span class="oc-badge" style="--c:{e(rank_of(n, ranks())["color"])}">{n}</span>
 <span class="sum-t"><h3>{e(m['name'])}</h3><span>Patch learns to {e(m['page']['learns'])}</span></span>
 <span class="sum-r"><b>{usd(cost[n], False)}</b><span class="ahead">{ahead(box_lead(rows, stores))}</span><span class="prep">{e(prep_time(m).removesuffix(" (estimate)"))} of prep</span></span></summary>
 <div class="box-body"><p class="pitch">{e(m['page']['build'])}</p>
-<div class="facts">{''.join(f'<span class="fact">{e(f)}</span>' for f in facts)}</div>
+<div class="facts">{''.join(f'<span class="oc-chip">{e(f)}</span>' for f in facts)}</div>
 <p class="prep-what"><b>Grown-up prep, {e(prep_time(m))}:</b> {e(m['prep']['what'])}</p>
 {order_table(rows, stores)}{extra}
 <div class="printlist"><b>Print:</b> {prints}</div></div></details>""")
@@ -380,7 +358,7 @@ def crate_page(parts_doc, features, missions, books: set[int] | None = None) -> 
         ("Optional means optional", f"{len(opts)} extra{'s' if len(opts) != 1 else ''}",
          "Each box lists extras separately, so the box itself never needs them."),
     ]
-    save_html = "".join(f'<div class="card"><h3>{e(t)}</h3><span class="big">{e(b)}</span><p>{e(x)}</p></div>' for t, b, x in save if x)
+    save_html = "".join(f'<div class="oc-card"><h3>{e(t)}</h3><span class="big">{e(b)}</span><p>{e(x)}</p></div>' for t, b, x in save if x)
 
     tests = "".join(f'<li><b>{e(r["name"])}</b> <span class="model">(box {n}): {e(r.get("note") or r.get("job") or "")}</span></li>'
                     for n, r in allrows if r.get("price_status") == "test" and r.get("kind") == "part")
@@ -413,7 +391,8 @@ def with_review_loader(rel: str, page: str, kit=None) -> str:
     return _with_review_loader(rel, page, ROOT, kit)
 
 
-GENERATED = {".nojekyll", "index.html", "crate.html", "crate.json", "guide"}
+GENERATED = {".nojekyll", "index.html", "crate.html", "crate.json", "guide", "design"}
+DESIGN_PAGES = ("design/index.html", "design/tokens.json")      # the design system's reference page and its tokens
 IGNORED = {".DS_Store", "Thumbs.db"}                     # left by the computer's file browser; safe to remove
 
 
@@ -424,7 +403,8 @@ def build(out: Path) -> None:
             rel = p.relative_to(out)
             if p.name in IGNORED or p.is_dir():
                 return True
-            return str(rel) in (".nojekyll", "index.html", "crate.html", "crate.json") or (rel.parts[0] == "guide" and len(rel.parts) == 2 and p.suffix == ".html")
+            return (str(rel) in (".nojekyll", "index.html", "crate.html", "crate.json", *DESIGN_PAGES)
+                    or (rel.parts[0] == "guide" and len(rel.parts) == 2 and p.suffix == ".html"))
         unexpected = sorted(str(p.relative_to(out)) for p in out.rglob("*") if not ours(p))
         if unexpected:
             raise SystemExit(f"{out} has files this script didn't make ({', '.join(unexpected)}); not wiping it")
@@ -439,10 +419,13 @@ def build(out: Path) -> None:
             pages[f"guide/m{m['mission']:02d}.html"] = mission_page(m, parts, features, version)
     pages = {rel: with_theme(text) if rel.endswith(".html") else text for rel, text in pages.items()}
     kit = _load_kit(ROOT)                      # read once, and before anything is deleted: a bad kit leaves the old site
+    pages["design/index.html"] = design.page(THEME, kit=kit, home="../", repo=f"https://github.com/{REPO}/tree/main/design")
+    pages["design/tokens.json"] = design.tokens_json(THEME)
     pages = {rel: with_review_loader(rel, text, kit) if rel.endswith(".html") else text for rel, text in pages.items()}
     if out.exists():
         shutil.rmtree(out)
     (out / "guide").mkdir(parents=True)
+    (out / "design").mkdir()
     for rel, text in pages.items():
         (out / rel).write_text(text)
 

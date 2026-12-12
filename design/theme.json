@@ -1,0 +1,58 @@
+{
+  "$comment": "Patch's colors on the Open Crates design system (DESIGN.md in opencrates/format). Check: uv run opencrate design check",
+  "name": "Patch",
+  "slug": "patch",
+  "prefix": "pt",
+  "about": "Workbench teal and circuit cyan on the Open Crates foundation: a robot's colors, calm enough for a desk. Chakra Petch titles, Nunito text and JetBrains Mono labels, like every Open Crate.",
+  "palette": {
+    "teal-50": "#F3F8F9",
+    "teal-100": "#E8F2F4",
+    "teal-200": "#D2E2E6",
+    "teal-600": "#4A6370",
+    "teal-700": "#1F6F8B",
+    "teal-800": "#154E62",
+    "teal-950": "#0E2530",
+    "cyan-300": "#6FD3E8",
+    "cyan-200": "#A9E6F2",
+    "deep-950": "#071419",
+    "deep-900": "#0C1D24",
+    "deep-850": "#0C2430",
+    "deep-800": "#11303B",
+    "deep-750": "#123642",
+    "deep-700": "#163843",
+    "deep-600": "#22424D",
+    "mist-100": "#E4F2F5",
+    "mist-300": "#9DBAC3",
+    "spark-300": "#FFC857"
+  },
+  "modes": {
+    "light": {
+      "bg": "{teal-50}", "surface": "{white}", "sunken": "{teal-100}", "line": "{teal-200}",
+      "ink": "{teal-950}", "ink-muted": "{teal-600}",
+      "accent": "{teal-700}", "accent-ink": "{teal-700}", "accent-deep": "{teal-800}", "on-accent": "{white}", "on-accent-ink": "{white}",
+      "action": "{teal-950}", "on-action": "{white}", "focus": "{teal-700}",
+      "night": "{deep-850}", "night-raised": "{deep-750}", "night-line": "#28556A", "night-alt": "#173A2A", "night-alt-line": "#2C5E45",
+      "on-night": "{mist-100}", "on-night-muted": "#B4D3DB", "glow": "{cyan-300}", "on-glow": "{deep-850}",
+      "bar": "{cyan-300}", "bar-deep": "{teal-700}", "bar-edge": "{cyan-200}",
+      "bar-hot": "{spark-300}", "bar-hot-deep": "#C98B00", "bar-hot-edge": "#FFE0A0",
+      "selection": "{cyan-200}"
+    },
+    "dark": {
+      "bg": "{deep-900}", "surface": "{deep-800}", "sunken": "{deep-700}", "line": "{deep-600}",
+      "ink": "{mist-100}", "ink-muted": "{mist-300}",
+      "accent": "{cyan-300}", "accent-ink": "{cyan-300}", "accent-deep": "#2E8FA8", "on-accent": "{deep-850}", "on-accent-ink": "{deep-850}",
+      "action": "{mist-100}", "on-action": "{deep-900}", "focus": "{cyan-300}",
+      "night": "{deep-950}", "night-raised": "{deep-750}", "night-line": "#28556A", "night-alt": "#173A2A", "night-alt-line": "#2C5E45",
+      "on-night": "{mist-100}", "on-night-muted": "#B4D3DB", "glow": "{cyan-300}", "on-glow": "{deep-850}",
+      "bar": "{cyan-300}", "bar-deep": "{teal-700}", "bar-edge": "{cyan-200}",
+      "bar-hot": "{spark-300}", "bar-hot-deep": "#C98B00", "bar-hot-edge": "#FFE0A0",
+      "selection": "#1F5566"
+    }
+  },
+  "own": {
+    "static": {"spark": "{spark-300}"}
+  },
+  "notes": {
+    "spark": "The rule beside \"where it stands\" on the kid page: a status light, the same in both modes."
+  }
+}
