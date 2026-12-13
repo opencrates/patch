@@ -42,7 +42,7 @@ body{overflow-x:clip}
 <body>
 
 <header class="hero oc-night">
-  <div class="oc-wrap">
+  <div class="oc-wrap oc-wrap--wide">
     <div class="topline"><p class="oc-eyebrow">Patch · an Open Crate</p><!--THEME--></div>
     <h1>Build a robot. Teach it a new skill every month.</h1>
     <p class="oc-lede">Patch is a small wheeled robot you build in the first box, then upgrade for a whole year: a claw, a voice, a camera, a laser scanner, and a way to find its way home. Same robot, a new power every month.</p>
@@ -52,7 +52,7 @@ body{overflow-x:clip}
 </header>
 
 <section class="oc-band">
-  <div class="oc-wrap">
+  <div class="oc-wrap oc-wrap--wide">
     <div class="head"><h2>How it works</h2></div>
     <div class="steps">
       <div class="oc-card"><span class="n">1 · Open the box</span><h3>A new part every month</h3><p>Each box is one mission, with a new part for Patch and a mission book.</p></div>
@@ -64,7 +64,7 @@ body{overflow-x:clip}
 </section>
 
 <section class="oc-band oc-band--alt" id="missions">
-  <div class="oc-wrap">
+  <div class="oc-wrap oc-wrap--wide">
     <div class="head"><h2>12 missions. Four ranks.</h2><p class="oc-lede">Every three missions you rank up: Rookie, Builder, Pilot, Legend. Jump to any mission, then open its card for the build, what's in the box and its challenge.</p></div>
     <ol class="oc-jump" aria-label="Jump to a mission"><!--JUMP--></ol>
     <!--RANKS-->
@@ -72,13 +72,13 @@ body{overflow-x:clip}
 </section>
 
 <section class="oc-band">
-  <div class="oc-wrap">
+  <div class="oc-wrap oc-wrap--wide">
     <div class="head"><h2>It will remember you</h2><p class="oc-lede">Patch will keep its name, its birthday, its skills and its records all year in a brain file on the robot. Plug in a new part and it will notice: "I can SEE!"</p></div>
   </div>
 </section>
 
 <section class="oc-band oc-band--alt" id="grown-ups">
-  <div class="oc-wrap">
+  <div class="oc-wrap oc-wrap--wide">
     <div class="head"><h2>For grown-ups</h2><p class="oc-lede">Nothing is sold here. You make the crate: order each box's parts from the list, print its book, pack the box. Your kid builds what's in it. The <a href="crate.html">crate guide</a> has every box as one order per store.</p></div>
     <div class="tiles">
       <div class="oc-stat"><b><!--YEAR--></b><span>in parts for the year, before shipping</span></div>
@@ -95,7 +95,7 @@ body{overflow-x:clip}
 </section>
 
 <footer class="oc-footer">
-  <div class="oc-wrap"><p><b>Patch is an <a href="https://opencrates.org/">Open Crate</a>:</b> open-source build crates for kids. You make the crate; your kid builds what's in it.</p><p>Patch is a family project, not a product: nothing here is for sale. Ages 10 and up is the target, not yet tried with kids. Patch isn't affiliated with SparkFun or WPI.</p><p><a href="https://opencrates.org/updates/">Get updates, or tell us what you'd build</a></p></div>
+  <div class="oc-wrap oc-wrap--wide"><p><b>Patch is an <a href="https://opencrates.org/">Open Crate</a>:</b> open-source build crates for kids. You make the crate; your kid builds what's in it.</p><p>Patch is a family project, not a product: nothing here is for sale. Ages 10 and up is the target, not yet tried with kids. Patch isn't affiliated with SparkFun or WPI.</p><p><a href="https://opencrates.org/updates/">Get updates, or tell us what you'd build</a></p></div>
 </footer>
 <script>/* a jump to a mission (the list above the cards, or a link to #mission-3) opens its card */
 (function(){function open(){var m=/^#mission-\d+$/.test(location.hash)&&document.querySelector(location.hash);var d=m&&m.querySelector("details");if(d)d.open=true}addEventListener("hashchange",open);document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#mission-"]');if(a)setTimeout(open)});open()})()</script>
